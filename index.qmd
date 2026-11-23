@@ -1,0 +1,49 @@
+---
+title: "Capstone Assignment"
+subtitle: "Resume Data"
+author: "Layla Hussain"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: show
+    code-tools: true
+    embed-resources: true
+    theme: cosmo
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{r, setup}
+#| echo: FALSE
+
+#Loading the required packages
+
+library(glmmTMB)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(broom.mixed)
+library(performance)
+library(gt)
+library(readr)
+library(DHARMa)
+library(ggeffects)
+# This is where I got my data set from
+library(AER)
+
+data("ResumeNames")
+
+# Placing the data frame in an object called data
+data <- (ResumeNames)
+
+```
+
+```{r data cleaning}
+
+c_data <- data |> 
+  
+```
+
