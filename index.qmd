@@ -36,14 +36,162 @@ library(AER)
 
 data("ResumeNames")
 
+# The line below was run in the console to investigate the raw data
+#summary(ResumeNames)
+
 # Placing the data frame in an object called data
 data <- (ResumeNames)
 
 ```
 
-```{r data cleaning}
+This dataset contains data on **4870 resumes**. The binary outcome variable is `call`: whether the resume received a call back from the hiring employer or not. Several other variables summarize characteristics of the resumes that could influence whether they got the call back.
+
+For this analysis, I will focus on six variables:
+
+|              |                                                     |           |
+|------------------------|------------------------|------------------------|
+| **Variable** | **Description**                                     | **Role**  |
+| Call         | Whether a resume did or did not receive a call back | Outcome   |
+| Gender       | Gender of the applicant                             | Predictor |
+| Ethnicity    | Ethnicity of the applicant                          | Predictor |
+| Jobs         | Number of jobs listed on resume                     | Predictor |
+| Experience   | Number of years of work experience listed on resume | Predictor |
+| Wanted       | The type of position wanted by employer             | Predictor |
+
+My research question(s): - How are `gender`, `ethnicity`, `jobs`, `experience`, and `wanted` associated with whether the resumes get `call` backs?
+
+I expect: 
+- Resumes with **Caucasian-sounding names** are more likely to get call backs. 
+- Resumes with **male name** are more likely to get call backs. 
+- Resumes with **more years of work experience** are more likely to get call backs. 
+- Resumes with **more jobs listed on the resume** are not more likely to get call backs.
+
+```{r data frame preperation}
+
+# I am placing the clean data in an data frame object called c_data 
+
+# This data frame contains my variables of interest.
 
 c_data <- data |> 
-  
+    select(gender, ethnicity, jobs, experience, call, wanted)
+
 ```
 
+
+```{r, descriptives}
+
+# Creating a table that summarizes the descriptive stats for the continuous variable
+
+descriptives <- c_data |>
+  summarise(
+    across(
+      c(jobs, experience),
+      list(mean = mean, sd = sd, min = min, max = max),
+      na.rm = TRUE
+    )
+  ) |>
+  pivot_longer(
+    everything(),
+    names_to = c("variable", ".value"),
+    names_sep = "_"
+  )
+
+descriptives |>
+  mutate(
+    variable = dplyr::recode(
+      variable,
+      jobs = "Jobs",
+      experience = "Experience"
+    )
+  ) |>
+  gt() |>
+  cols_label(
+    variable = "Variable",
+    mean = "Mean",
+    sd = "Standard Deviation",
+    min = "Minimum",
+    max = "Maximum"
+  ) |>
+  fmt_number(columns = where(is.numeric), decimals = 2) |>
+  tab_header(
+    title = "Descriptive Statistics"
+  )
+
+
+```
+
+```{r, counts}
+
+c_data |>
+  select(gender, ethnicity, wanted) |>
+  pivot_longer(
+    everything(),
+    names_to = "Variable",
+    values_to = "Category"
+  ) |>
+  count(Variable, Category) |>
+  mutate(
+    Variable = dplyr::recode(
+      Variable,
+      gender = "Gender",
+      ethnicity = "Ethnicity",
+      wanted = "Job Type"
+    ),
+    Category = stringr::str_to_title(Category)
+  ) |>
+  gt() |>
+  cols_label(
+    Variable = "Predictor",
+    Category = "Category",
+    n = "Count"
+  ) |>
+  tab_header(
+    title = "Categorical Predictor Frequencies",
+    subtitle = "Frequency counts for each categorical predictor"
+  )
+
+```
+
+```{r}
+
+callback_counts <- c_data |>
+  filter(call == "yes") |>
+  count(ethnicity, gender) |>
+  mutate(
+    group = interaction(ethnicity, gender),
+    group = dplyr::recode(
+      group,
+      cauc.female = "Caucasian Female",
+      cauc.male = "Caucasian Male",
+      afam.female = "African American Female",
+      afam.male = "African American Male"
+    )
+  )
+
+ggplot(callback_counts, aes(x = group, y = n)) +
+  geom_col() +
+  labs(
+    title = "Number of Callbacks by Ethnicity and Gender",
+    x = "Demographic Group",
+    y = "Number of Callbacks"
+  ) +
+  theme_minimal()
+
+```
+
+
+
+
+
+
+
+ethnicity is the factor indicating ethnicity (i.e., Caucasian-sounding vs. African-American sounding first name). cauc v afam
+
+Bertrand, M. and Mullainathan, S. (2004). Are Emily and Greg More Employable Than Lakisha and Jamal? A Field Experiment on Labor Market Discrimination. American Economic Review, 94, 991–1013.
+
+Are Emily and Greg More Employable Than Lakisha and Jamal? Cross-section data about resume, call-back and employer information for 4,870 fictitious resumes.
+
+Cross-section data about resume, call-back and employer information for 4,870 fictitious resumes sent in response to employment advertisements in Chicago and Boston in 2001, in a randomized controlled experiment conducted by Bertrand and Mullainathan (2004). The resumes contained information concerning the ethnicity of the applicant. Because ethnicity is not typically included on a resume, resumes were differentiated on the basis of so-called “Caucasian sounding names” (such as Emily Walsh or Gregory Baker) and “African American sounding names” (such as Lakisha Washington or Jamal Jones). A large collection of fictitious resumes were created and the pre-supposed ethnicity (based on the sound of the name) was randomly assigned to each resume. These resumes were sent to prospective employers to see which resumes generated a phone call from the prospective employer.
+
+explain that its from the AER package and what that means - see help/packages tab in r
+add headings 
