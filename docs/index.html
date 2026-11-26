@@ -4038,8 +4038,16 @@ vertical-align: -.125em;
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#data-exploration" id="toc-data-exploration" class="nav-link active" data-scroll-target="#data-exploration">Data Exploration</a></li>
+  <li><a href="#get-rid-of-this-graph-laylaaaaa-aaaaaaa" id="toc-get-rid-of-this-graph-laylaaaaa-aaaaaaa" class="nav-link" data-scroll-target="#get-rid-of-this-graph-laylaaaaa-aaaaaaa">GET RID OF THIS GRAPH LAYLAAAAA AAAAAAA</a></li>
+  <li><a href="#specifying-and-estimating-competing-models" id="toc-specifying-and-estimating-competing-models" class="nav-link" data-scroll-target="#specifying-and-estimating-competing-models">Specifying and estimating competing models</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -4070,6 +4078,8 @@ vertical-align: -.125em;
 </header>
 
 
+<section id="data-exploration" class="level1">
+<h1>Data Exploration</h1>
 <p>This dataset contains data on <strong>4870 resumes</strong>. The binary outcome variable is <code>call</code>: whether the resume received a call back from the hiring employer or not. Several other variables summarize characteristics of the resumes that could influence whether they got the call back.</p>
 <p>For this analysis, I will focus on six variables:</p>
 <table class="caption-top table">
@@ -4109,15 +4119,10 @@ vertical-align: -.125em;
 <td>Number of years of work experience listed on resume</td>
 <td>Predictor</td>
 </tr>
-<tr class="odd">
-<td>Wanted</td>
-<td>The type of position wanted by employer</td>
-<td>Predictor</td>
-</tr>
 </tbody>
 </table>
-<p>My research question(s): - How are <code>gender</code>, <code>ethnicity</code>, <code>jobs</code>, <code>experience</code>, and <code>wanted</code> associated with whether the resumes get <code>call</code> backs?</p>
-<p>I expect: - Resumes with <strong>Caucasian-sounding names</strong> are more likely to get call backs. - Resumes with <strong>male name</strong> are more likely to get call backs. - Resumes with <strong>more years of work experience</strong> are more likely to get call backs. - Resumes with <strong>more jobs listed on the resume</strong> are not more likely to get call backs.</p>
+<p>My research question(s): - How are <code>gender</code>, <code>ethnicity</code>, <code>jobs</code>, and <code>experience</code> associated with whether the resumes got <code>call</code> backs?</p>
+<p>I expect: - Resumes with <strong>Caucasian-sounding names</strong> are more likely to get call backs. - Resumes with <strong>male name</strong> are more likely to get call backs. - Resumes with <strong>more years of work experience</strong> are more likely to get call backs. - Resumes with <strong>more jobs listed</strong> are not more likely to get call backs.</p>
 <div class="cell">
 <details open class="code-fold">
 <summary>Code</summary>
@@ -4126,13 +4131,13 @@ vertical-align: -.125em;
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># This data frame contains my variables of interest.</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>c_data <span class="ot">&lt;-</span> data <span class="sc">|&gt;</span> </span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(gender, ethnicity, jobs, experience, call, wanted)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(gender, ethnicity, jobs, experience, call)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <div class="cell">
 <details open class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Creating a table that summarizes the descriptive stats for the continuous variable</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Creating a df that summarizes the descriptive stats for the continuous variable</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>descriptives <span class="ot">&lt;-</span> c_data <span class="sc">|&gt;</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
@@ -4148,42 +4153,44 @@ vertical-align: -.125em;
 <span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_sep =</span> <span class="st">&quot;_&quot;</span></span>
 <span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  )</span>
 <span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>descriptives <span class="sc">|&gt;</span></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">variable =</span> dplyr<span class="sc">::</span><span class="fu">recode</span>(</span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>      variable,</span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>      <span class="at">jobs =</span> <span class="st">&quot;Jobs&quot;</span>,</span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>      <span class="at">experience =</span> <span class="st">&quot;Experience&quot;</span></span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cols_label</span>(</span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">variable =</span> <span class="st">&quot;Variable&quot;</span>,</span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean =</span> <span class="st">&quot;Mean&quot;</span>,</span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd =</span> <span class="st">&quot;Standard Deviation&quot;</span>,</span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">min =</span> <span class="st">&quot;Minimum&quot;</span>,</span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">max =</span> <span class="st">&quot;Maximum&quot;</span></span>
-<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fmt_number</span>(<span class="at">columns =</span> <span class="fu">where</span>(is.numeric), <span class="at">decimals =</span> <span class="dv">2</span>) <span class="sc">|&gt;</span></span>
-<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_header</span>(</span>
-<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Descriptive Statistics&quot;</span></span>
-<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Turning the df into a nice table</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>descriptives <span class="sc">|&gt;</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">variable =</span> dplyr<span class="sc">::</span><span class="fu">recode</span>(</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>      variable,</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>      <span class="at">jobs =</span> <span class="st">&quot;Jobs&quot;</span>,</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>      <span class="at">experience =</span> <span class="st">&quot;Experience&quot;</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cols_label</span>(</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">variable =</span> <span class="st">&quot;Variable&quot;</span>,</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean =</span> <span class="st">&quot;Mean&quot;</span>,</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd =</span> <span class="st">&quot;Standard Deviation&quot;</span>,</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">min =</span> <span class="st">&quot;Minimum&quot;</span>,</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">max =</span> <span class="st">&quot;Maximum&quot;</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fmt_number</span>(<span class="at">columns =</span> <span class="fu">where</span>(is.numeric), <span class="at">decimals =</span> <span class="dv">2</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_header</span>(</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Descriptive Statistics&quot;</span></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="eovzqhnxso" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#eovzqhnxso table {
+<div id="usivuyifxc" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#usivuyifxc table {
 font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 -webkit-font-smoothing: antialiased;
 -moz-osx-font-smoothing: grayscale;
 }
-#eovzqhnxso thead, #eovzqhnxso tbody, #eovzqhnxso tfoot, #eovzqhnxso tr, #eovzqhnxso td, #eovzqhnxso th {
+#usivuyifxc thead, #usivuyifxc tbody, #usivuyifxc tfoot, #usivuyifxc tr, #usivuyifxc td, #usivuyifxc th {
 border-style: none;
 }
-#eovzqhnxso p {
+#usivuyifxc p {
 margin: 0;
 padding: 0;
 }
-#eovzqhnxso .gt_table {
+#usivuyifxc .gt_table {
 display: table;
 border-collapse: collapse;
 line-height: normal;
@@ -4208,11 +4215,11 @@ border-left-style: none;
 border-left-width: 2px;
 border-left-color: #D3D3D3;
 }
-#eovzqhnxso .gt_caption {
+#usivuyifxc .gt_caption {
 padding-top: 4px;
 padding-bottom: 4px;
 }
-#eovzqhnxso .gt_title {
+#usivuyifxc .gt_title {
 color: #333333;
 font-size: 125%;
 font-weight: initial;
@@ -4223,7 +4230,7 @@ padding-right: 5px;
 border-bottom-color: #FFFFFF;
 border-bottom-width: 0;
 }
-#eovzqhnxso .gt_subtitle {
+#usivuyifxc .gt_subtitle {
 color: #333333;
 font-size: 85%;
 font-weight: initial;
@@ -4234,7 +4241,7 @@ padding-right: 5px;
 border-top-color: #FFFFFF;
 border-top-width: 0;
 }
-#eovzqhnxso .gt_heading {
+#usivuyifxc .gt_heading {
 background-color: #FFFFFF;
 text-align: center;
 border-bottom-color: #FFFFFF;
@@ -4245,12 +4252,12 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#eovzqhnxso .gt_bottom_border {
+#usivuyifxc .gt_bottom_border {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#eovzqhnxso .gt_col_headings {
+#usivuyifxc .gt_col_headings {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -4264,7 +4271,7 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#eovzqhnxso .gt_col_heading {
+#usivuyifxc .gt_col_heading {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -4283,7 +4290,7 @@ padding-left: 5px;
 padding-right: 5px;
 overflow-x: hidden;
 }
-#eovzqhnxso .gt_column_spanner_outer {
+#usivuyifxc .gt_column_spanner_outer {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -4294,13 +4301,13 @@ padding-bottom: 0;
 padding-left: 4px;
 padding-right: 4px;
 }
-#eovzqhnxso .gt_column_spanner_outer:first-child {
+#usivuyifxc .gt_column_spanner_outer:first-child {
 padding-left: 0;
 }
-#eovzqhnxso .gt_column_spanner_outer:last-child {
+#usivuyifxc .gt_column_spanner_outer:last-child {
 padding-right: 0;
 }
-#eovzqhnxso .gt_column_spanner {
+#usivuyifxc .gt_column_spanner {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
@@ -4311,10 +4318,10 @@ overflow-x: hidden;
 display: inline-block;
 width: 100%;
 }
-#eovzqhnxso .gt_spanner_row {
+#usivuyifxc .gt_spanner_row {
 border-bottom-style: hidden;
 }
-#eovzqhnxso .gt_group_heading {
+#usivuyifxc .gt_group_heading {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -4339,7 +4346,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 text-align: left;
 }
-#eovzqhnxso .gt_empty_group_heading {
+#usivuyifxc .gt_empty_group_heading {
 padding: 0.5px;
 color: #333333;
 background-color: #FFFFFF;
@@ -4353,13 +4360,13 @@ border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 vertical-align: middle;
 }
-#eovzqhnxso .gt_from_md > :first-child {
+#usivuyifxc .gt_from_md > :first-child {
 margin-top: 0;
 }
-#eovzqhnxso .gt_from_md > :last-child {
+#usivuyifxc .gt_from_md > :last-child {
 margin-bottom: 0;
 }
-#eovzqhnxso .gt_row {
+#usivuyifxc .gt_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -4377,7 +4384,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 overflow-x: hidden;
 }
-#eovzqhnxso .gt_stub {
+#usivuyifxc .gt_stub {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -4389,7 +4396,7 @@ border-right-color: #D3D3D3;
 padding-left: 5px;
 padding-right: 5px;
 }
-#eovzqhnxso .gt_stub_row_group {
+#usivuyifxc .gt_stub_row_group {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -4402,13 +4409,13 @@ padding-left: 5px;
 padding-right: 5px;
 vertical-align: top;
 }
-#eovzqhnxso .gt_row_group_first td {
+#usivuyifxc .gt_row_group_first td {
 border-top-width: 2px;
 }
-#eovzqhnxso .gt_row_group_first th {
+#usivuyifxc .gt_row_group_first th {
 border-top-width: 2px;
 }
-#eovzqhnxso .gt_summary_row {
+#usivuyifxc .gt_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -4417,14 +4424,14 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#eovzqhnxso .gt_first_summary_row {
+#usivuyifxc .gt_first_summary_row {
 border-top-style: solid;
 border-top-color: #D3D3D3;
 }
-#eovzqhnxso .gt_first_summary_row.thick {
+#usivuyifxc .gt_first_summary_row.thick {
 border-top-width: 2px;
 }
-#eovzqhnxso .gt_last_summary_row {
+#usivuyifxc .gt_last_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -4433,7 +4440,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#eovzqhnxso .gt_grand_summary_row {
+#usivuyifxc .gt_grand_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -4442,7 +4449,7 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#eovzqhnxso .gt_first_grand_summary_row {
+#usivuyifxc .gt_first_grand_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -4451,7 +4458,7 @@ border-top-style: double;
 border-top-width: 6px;
 border-top-color: #D3D3D3;
 }
-#eovzqhnxso .gt_last_grand_summary_row_top {
+#usivuyifxc .gt_last_grand_summary_row_top {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -4460,10 +4467,10 @@ border-bottom-style: double;
 border-bottom-width: 6px;
 border-bottom-color: #D3D3D3;
 }
-#eovzqhnxso .gt_striped {
+#usivuyifxc .gt_striped {
 background-color: rgba(128, 128, 128, 0.05);
 }
-#eovzqhnxso .gt_table_body {
+#usivuyifxc .gt_table_body {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -4471,7 +4478,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#eovzqhnxso .gt_footnotes {
+#usivuyifxc .gt_footnotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -4484,7 +4491,7 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#eovzqhnxso .gt_footnote {
+#usivuyifxc .gt_footnote {
 margin: 0px;
 font-size: 90%;
 padding-top: 4px;
@@ -4492,7 +4499,7 @@ padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#eovzqhnxso .gt_sourcenotes {
+#usivuyifxc .gt_sourcenotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -4505,64 +4512,64 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#eovzqhnxso .gt_sourcenote {
+#usivuyifxc .gt_sourcenote {
 font-size: 90%;
 padding-top: 4px;
 padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#eovzqhnxso .gt_left {
+#usivuyifxc .gt_left {
 text-align: left;
 }
-#eovzqhnxso .gt_center {
+#usivuyifxc .gt_center {
 text-align: center;
 }
-#eovzqhnxso .gt_right {
+#usivuyifxc .gt_right {
 text-align: right;
 font-variant-numeric: tabular-nums;
 }
-#eovzqhnxso .gt_font_normal {
+#usivuyifxc .gt_font_normal {
 font-weight: normal;
 }
-#eovzqhnxso .gt_font_bold {
+#usivuyifxc .gt_font_bold {
 font-weight: bold;
 }
-#eovzqhnxso .gt_font_italic {
+#usivuyifxc .gt_font_italic {
 font-style: italic;
 }
-#eovzqhnxso .gt_super {
+#usivuyifxc .gt_super {
 font-size: 65%;
 }
-#eovzqhnxso .gt_footnote_marks {
+#usivuyifxc .gt_footnote_marks {
 font-size: 75%;
 vertical-align: 0.4em;
 position: initial;
 }
-#eovzqhnxso .gt_asterisk {
+#usivuyifxc .gt_asterisk {
 font-size: 100%;
 vertical-align: 0;
 }
-#eovzqhnxso .gt_indent_1 {
+#usivuyifxc .gt_indent_1 {
 text-indent: 5px;
 }
-#eovzqhnxso .gt_indent_2 {
+#usivuyifxc .gt_indent_2 {
 text-indent: 10px;
 }
-#eovzqhnxso .gt_indent_3 {
+#usivuyifxc .gt_indent_3 {
 text-indent: 15px;
 }
-#eovzqhnxso .gt_indent_4 {
+#usivuyifxc .gt_indent_4 {
 text-indent: 20px;
 }
-#eovzqhnxso .gt_indent_5 {
+#usivuyifxc .gt_indent_5 {
 text-indent: 25px;
 }
-#eovzqhnxso .katex-display {
+#usivuyifxc .katex-display {
 display: inline-flex !important;
 margin-bottom: 0.75em !important;
 }
-#eovzqhnxso div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#usivuyifxc div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
 height: 0px !important;
 }
 </style>
@@ -4604,49 +4611,50 @@ height: 0px !important;
 <div class="cell">
 <details open class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>c_data <span class="sc">|&gt;</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(gender, ethnicity, wanted) <span class="sc">|&gt;</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">everything</span>(),</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_to =</span> <span class="st">&quot;Variable&quot;</span>,</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_to =</span> <span class="st">&quot;Category&quot;</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(Variable, Category) <span class="sc">|&gt;</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">Variable =</span> dplyr<span class="sc">::</span><span class="fu">recode</span>(</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>      Variable,</span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>      <span class="at">gender =</span> <span class="st">&quot;Gender&quot;</span>,</span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>      <span class="at">ethnicity =</span> <span class="st">&quot;Ethnicity&quot;</span>,</span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>      <span class="at">wanted =</span> <span class="st">&quot;Job Type&quot;</span></span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">Category =</span> stringr<span class="sc">::</span><span class="fu">str_to_title</span>(Category)</span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
-<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cols_label</span>(</span>
-<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">Variable =</span> <span class="st">&quot;Predictor&quot;</span>,</span>
-<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">Category =</span> <span class="st">&quot;Category&quot;</span>,</span>
-<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="st">&quot;Count&quot;</span></span>
-<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_header</span>(</span>
-<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Categorical Predictor Frequencies&quot;</span>,</span>
-<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">&quot;Frequency counts for each categorical predictor&quot;</span></span>
-<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Creating a table of the counts for my variables of interest. These are independent counts</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>c_data <span class="sc">|&gt;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(gender, ethnicity) <span class="sc">|&gt;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">everything</span>(),</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_to =</span> <span class="st">&quot;Variable&quot;</span>,</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_to =</span> <span class="st">&quot;Category&quot;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(Variable, Category) <span class="sc">|&gt;</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">Variable =</span> dplyr<span class="sc">::</span><span class="fu">recode</span>(</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>      Variable,</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>      <span class="at">gender =</span> <span class="st">&quot;Gender&quot;</span>,</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>      <span class="at">ethnicity =</span> <span class="st">&quot;Ethnicity&quot;</span>,</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">Category =</span> stringr<span class="sc">::</span><span class="fu">str_to_title</span>(Category)</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cols_label</span>(</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">Variable =</span> <span class="st">&quot;Predictor&quot;</span>,</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">Category =</span> <span class="st">&quot;Category&quot;</span>,</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="st">&quot;Count&quot;</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_header</span>(</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Categorical Predictor Frequencies&quot;</span>,</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">&quot;Frequency counts for each categorical predictor&quot;</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="wjoiwhnzjn" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#wjoiwhnzjn table {
+<div id="growuyvqqh" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#growuyvqqh table {
 font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 -webkit-font-smoothing: antialiased;
 -moz-osx-font-smoothing: grayscale;
 }
-#wjoiwhnzjn thead, #wjoiwhnzjn tbody, #wjoiwhnzjn tfoot, #wjoiwhnzjn tr, #wjoiwhnzjn td, #wjoiwhnzjn th {
+#growuyvqqh thead, #growuyvqqh tbody, #growuyvqqh tfoot, #growuyvqqh tr, #growuyvqqh td, #growuyvqqh th {
 border-style: none;
 }
-#wjoiwhnzjn p {
+#growuyvqqh p {
 margin: 0;
 padding: 0;
 }
-#wjoiwhnzjn .gt_table {
+#growuyvqqh .gt_table {
 display: table;
 border-collapse: collapse;
 line-height: normal;
@@ -4671,11 +4679,11 @@ border-left-style: none;
 border-left-width: 2px;
 border-left-color: #D3D3D3;
 }
-#wjoiwhnzjn .gt_caption {
+#growuyvqqh .gt_caption {
 padding-top: 4px;
 padding-bottom: 4px;
 }
-#wjoiwhnzjn .gt_title {
+#growuyvqqh .gt_title {
 color: #333333;
 font-size: 125%;
 font-weight: initial;
@@ -4686,7 +4694,7 @@ padding-right: 5px;
 border-bottom-color: #FFFFFF;
 border-bottom-width: 0;
 }
-#wjoiwhnzjn .gt_subtitle {
+#growuyvqqh .gt_subtitle {
 color: #333333;
 font-size: 85%;
 font-weight: initial;
@@ -4697,7 +4705,7 @@ padding-right: 5px;
 border-top-color: #FFFFFF;
 border-top-width: 0;
 }
-#wjoiwhnzjn .gt_heading {
+#growuyvqqh .gt_heading {
 background-color: #FFFFFF;
 text-align: center;
 border-bottom-color: #FFFFFF;
@@ -4708,12 +4716,12 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#wjoiwhnzjn .gt_bottom_border {
+#growuyvqqh .gt_bottom_border {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#wjoiwhnzjn .gt_col_headings {
+#growuyvqqh .gt_col_headings {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -4727,7 +4735,7 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#wjoiwhnzjn .gt_col_heading {
+#growuyvqqh .gt_col_heading {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -4746,7 +4754,7 @@ padding-left: 5px;
 padding-right: 5px;
 overflow-x: hidden;
 }
-#wjoiwhnzjn .gt_column_spanner_outer {
+#growuyvqqh .gt_column_spanner_outer {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -4757,13 +4765,13 @@ padding-bottom: 0;
 padding-left: 4px;
 padding-right: 4px;
 }
-#wjoiwhnzjn .gt_column_spanner_outer:first-child {
+#growuyvqqh .gt_column_spanner_outer:first-child {
 padding-left: 0;
 }
-#wjoiwhnzjn .gt_column_spanner_outer:last-child {
+#growuyvqqh .gt_column_spanner_outer:last-child {
 padding-right: 0;
 }
-#wjoiwhnzjn .gt_column_spanner {
+#growuyvqqh .gt_column_spanner {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
@@ -4774,10 +4782,10 @@ overflow-x: hidden;
 display: inline-block;
 width: 100%;
 }
-#wjoiwhnzjn .gt_spanner_row {
+#growuyvqqh .gt_spanner_row {
 border-bottom-style: hidden;
 }
-#wjoiwhnzjn .gt_group_heading {
+#growuyvqqh .gt_group_heading {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -4802,7 +4810,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 text-align: left;
 }
-#wjoiwhnzjn .gt_empty_group_heading {
+#growuyvqqh .gt_empty_group_heading {
 padding: 0.5px;
 color: #333333;
 background-color: #FFFFFF;
@@ -4816,13 +4824,13 @@ border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 vertical-align: middle;
 }
-#wjoiwhnzjn .gt_from_md > :first-child {
+#growuyvqqh .gt_from_md > :first-child {
 margin-top: 0;
 }
-#wjoiwhnzjn .gt_from_md > :last-child {
+#growuyvqqh .gt_from_md > :last-child {
 margin-bottom: 0;
 }
-#wjoiwhnzjn .gt_row {
+#growuyvqqh .gt_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -4840,7 +4848,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 overflow-x: hidden;
 }
-#wjoiwhnzjn .gt_stub {
+#growuyvqqh .gt_stub {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -4852,7 +4860,7 @@ border-right-color: #D3D3D3;
 padding-left: 5px;
 padding-right: 5px;
 }
-#wjoiwhnzjn .gt_stub_row_group {
+#growuyvqqh .gt_stub_row_group {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -4865,13 +4873,13 @@ padding-left: 5px;
 padding-right: 5px;
 vertical-align: top;
 }
-#wjoiwhnzjn .gt_row_group_first td {
+#growuyvqqh .gt_row_group_first td {
 border-top-width: 2px;
 }
-#wjoiwhnzjn .gt_row_group_first th {
+#growuyvqqh .gt_row_group_first th {
 border-top-width: 2px;
 }
-#wjoiwhnzjn .gt_summary_row {
+#growuyvqqh .gt_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -4880,14 +4888,14 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#wjoiwhnzjn .gt_first_summary_row {
+#growuyvqqh .gt_first_summary_row {
 border-top-style: solid;
 border-top-color: #D3D3D3;
 }
-#wjoiwhnzjn .gt_first_summary_row.thick {
+#growuyvqqh .gt_first_summary_row.thick {
 border-top-width: 2px;
 }
-#wjoiwhnzjn .gt_last_summary_row {
+#growuyvqqh .gt_last_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -4896,7 +4904,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#wjoiwhnzjn .gt_grand_summary_row {
+#growuyvqqh .gt_grand_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -4905,7 +4913,7 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#wjoiwhnzjn .gt_first_grand_summary_row {
+#growuyvqqh .gt_first_grand_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -4914,7 +4922,7 @@ border-top-style: double;
 border-top-width: 6px;
 border-top-color: #D3D3D3;
 }
-#wjoiwhnzjn .gt_last_grand_summary_row_top {
+#growuyvqqh .gt_last_grand_summary_row_top {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -4923,10 +4931,10 @@ border-bottom-style: double;
 border-bottom-width: 6px;
 border-bottom-color: #D3D3D3;
 }
-#wjoiwhnzjn .gt_striped {
+#growuyvqqh .gt_striped {
 background-color: rgba(128, 128, 128, 0.05);
 }
-#wjoiwhnzjn .gt_table_body {
+#growuyvqqh .gt_table_body {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -4934,7 +4942,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#wjoiwhnzjn .gt_footnotes {
+#growuyvqqh .gt_footnotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -4947,7 +4955,7 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#wjoiwhnzjn .gt_footnote {
+#growuyvqqh .gt_footnote {
 margin: 0px;
 font-size: 90%;
 padding-top: 4px;
@@ -4955,7 +4963,7 @@ padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#wjoiwhnzjn .gt_sourcenotes {
+#growuyvqqh .gt_sourcenotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -4968,64 +4976,64 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#wjoiwhnzjn .gt_sourcenote {
+#growuyvqqh .gt_sourcenote {
 font-size: 90%;
 padding-top: 4px;
 padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#wjoiwhnzjn .gt_left {
+#growuyvqqh .gt_left {
 text-align: left;
 }
-#wjoiwhnzjn .gt_center {
+#growuyvqqh .gt_center {
 text-align: center;
 }
-#wjoiwhnzjn .gt_right {
+#growuyvqqh .gt_right {
 text-align: right;
 font-variant-numeric: tabular-nums;
 }
-#wjoiwhnzjn .gt_font_normal {
+#growuyvqqh .gt_font_normal {
 font-weight: normal;
 }
-#wjoiwhnzjn .gt_font_bold {
+#growuyvqqh .gt_font_bold {
 font-weight: bold;
 }
-#wjoiwhnzjn .gt_font_italic {
+#growuyvqqh .gt_font_italic {
 font-style: italic;
 }
-#wjoiwhnzjn .gt_super {
+#growuyvqqh .gt_super {
 font-size: 65%;
 }
-#wjoiwhnzjn .gt_footnote_marks {
+#growuyvqqh .gt_footnote_marks {
 font-size: 75%;
 vertical-align: 0.4em;
 position: initial;
 }
-#wjoiwhnzjn .gt_asterisk {
+#growuyvqqh .gt_asterisk {
 font-size: 100%;
 vertical-align: 0;
 }
-#wjoiwhnzjn .gt_indent_1 {
+#growuyvqqh .gt_indent_1 {
 text-indent: 5px;
 }
-#wjoiwhnzjn .gt_indent_2 {
+#growuyvqqh .gt_indent_2 {
 text-indent: 10px;
 }
-#wjoiwhnzjn .gt_indent_3 {
+#growuyvqqh .gt_indent_3 {
 text-indent: 15px;
 }
-#wjoiwhnzjn .gt_indent_4 {
+#growuyvqqh .gt_indent_4 {
 text-indent: 20px;
 }
-#wjoiwhnzjn .gt_indent_5 {
+#growuyvqqh .gt_indent_5 {
 text-indent: 25px;
 }
-#wjoiwhnzjn .katex-display {
+#growuyvqqh .katex-display {
 display: inline-flex !important;
 margin-bottom: 0.75em !important;
 }
-#wjoiwhnzjn div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#growuyvqqh div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
 height: 0px !important;
 }
 </style>
@@ -5065,42 +5073,15 @@ height: 0px !important;
 <td class="gt_row gt_left" headers="Category">Female</td>
 <td class="gt_row gt_right" headers="n">3746</td>
 </tr>
-<tr class="odd">
-<td class="gt_row gt_left" headers="Variable">Job Type</td>
-<td class="gt_row gt_left" headers="Category">Manager</td>
-<td class="gt_row gt_right" headers="n">741</td>
-</tr>
-<tr class="even">
-<td class="gt_row gt_left" headers="Variable">Job Type</td>
-<td class="gt_row gt_left" headers="Category">Supervisor</td>
-<td class="gt_row gt_right" headers="n">376</td>
-</tr>
-<tr class="odd">
-<td class="gt_row gt_left" headers="Variable">Job Type</td>
-<td class="gt_row gt_left" headers="Category">Secretary</td>
-<td class="gt_row gt_right" headers="n">1621</td>
-</tr>
-<tr class="even">
-<td class="gt_row gt_left" headers="Variable">Job Type</td>
-<td class="gt_row gt_left" headers="Category">Office Support</td>
-<td class="gt_row gt_right" headers="n">578</td>
-</tr>
-<tr class="odd">
-<td class="gt_row gt_left" headers="Variable">Job Type</td>
-<td class="gt_row gt_left" headers="Category">Retail Sales</td>
-<td class="gt_row gt_right" headers="n">818</td>
-</tr>
-<tr class="even">
-<td class="gt_row gt_left" headers="Variable">Job Type</td>
-<td class="gt_row gt_left" headers="Category">Other</td>
-<td class="gt_row gt_right" headers="n">736</td>
-</tr>
 </tbody>
 </table>
 
 </div>
 </div>
 </div>
+</section>
+<section id="get-rid-of-this-graph-laylaaaaa-aaaaaaa" class="level1">
+<h1>GET RID OF THIS GRAPH LAYLAAAAA AAAAAAA</h1>
 <div class="cell">
 <details open class="code-fold">
 <summary>Code</summary>
@@ -5135,15 +5116,139 @@ height: 0px !important;
 </div>
 </div>
 </div>
+<div class="cell">
+<details open class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>callback_rates <span class="ot">&lt;-</span> c_data <span class="sc">|&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(ethnicity, gender) <span class="sc">|&gt;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">total =</span> <span class="fu">n</span>(),</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">callbacks =</span> <span class="fu">sum</span>(call <span class="sc">==</span> <span class="st">&quot;yes&quot;</span>),</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">callback_rate =</span> callbacks <span class="sc">/</span> total,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">group =</span> <span class="fu">interaction</span>(ethnicity, gender),</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">group =</span> dplyr<span class="sc">::</span><span class="fu">recode</span>(</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>      group,</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>      <span class="at">cauc.female =</span> <span class="st">&quot;Caucasian Female&quot;</span>,</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>      <span class="at">cauc.male =</span> <span class="st">&quot;Caucasian Male&quot;</span>,</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>      <span class="at">afam.female =</span> <span class="st">&quot;African American Female&quot;</span>,</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>      <span class="at">afam.male =</span> <span class="st">&quot;African American Male&quot;</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(callback_rates, <span class="fu">aes</span>(<span class="at">x =</span> group, <span class="at">y =</span> callback_rate)) <span class="sc">+</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> scales<span class="sc">::</span>percent) <span class="sc">+</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Callback Rate by Ethnicity and Gender&quot;</span>,</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Demographic Group&quot;</span>,</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Callback Rate&quot;</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img role="img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABUAAAAPACAMAAADDuCPrAAABp1BMVEUAAAAAADoAAGYAOjoAOmYAOpAAZpAAZrY6AAA6OgA6Ojo6OmY6OpA6ZmY6ZpA6ZrY6kJA6kLY6kNtNTU1NTW5NTY5Nbm5Nbo5NbqtNjshZWVlmAABmADpmOgBmOjpmOmZmOpBmZgBmZjpmZmZmZpBmkGZmkJBmkLZmkNtmtrZmtttmtv9uTU1uTY5ubk1ubm5ubo5ujo5ujqtujshuq6tuq8huq+SOTU2Obk2Obm6Ojk2Ojm6Oq6uOq8iOq+SOyOSOyP+QOgCQOjqQZjqQZmaQkDqQkGaQkLaQtraQttuQ29uQ2/+rbk2rjm6rq46rq8iryOSr5Mir5P+2ZgC2Zjq2Zma2kDq2kGa2kJC2tpC2tra2ttu2tv+229u22/+2///Ijk3Ijm7Iq27Iq6vIyI7IyKvI5KvI5OTI5P/I/8jI///bkDrbkGbbtmbbtpDbtrbbttvb27bb29vb2//b/7bb///kq27kq47kyI7kyKvkyMjk5Kvk5Mjk/+Tk///r6+v/tmb/yI7/25D/27b/29v/5Kv/5Mj/5OT//7b//8j//9v//+T///8mF7MHAAAACXBIWXMAAB2HAAAdhwGP5fFlAAAgAElEQVR4nO3dj58c9Z3f+R4sgiwCnNXCSOHgNrC37KFJ4kCM2Et8Fodze8Tisufh7F3njGc3txeFMWQxQbFzd2IGIRnNzB99XdVV367uqnqrvtVT8/l8Zl/Px2PXUmv61/vzrTfVXdU9s1MAwCgz6wcAAFFRoAAwEgUKACNRoAAwEgUKACNRoAAwEgUKACNRoAAwEgUKACNRoAAwEgUKACNRoAAwEgUKACNRoAAwEgUKACO5KdDjz169PJvNvvP8r/p/5tuXZzs/Tf9z/N5sdnPEPR3MZlf7/u3r4jEk33nugy9H3EFD5mM8nG16Zv0H9sRjT6p8Mv7hLPQ+tAf/y5XL24Y56HkD585JgR5/tOqMSx/3/dR5F2jxYEThfPbqE9vorAq0vquzKtABDz1Xz0P77JXVk9n53tgKpUDhk48CXe+tnb7KMSjQ/l22xd0/eXfubAp0dVdnU6CDHnquzofW/A9j+d+jX5/hjQPmXBRoWVuXPvhi8cfP3y+2s57OOZcCfTrtJR2Xe0/P9PzooNfD+QX6dMdO2uquzqZIJnkp3/XQiqc/mz1bTvabX3x31v30Rt44YM9DgS6259nOm/XfHiz+9lT3jso5F+jiLvb6d0Ep0HVdD21v/R2ZRfIjHz4FCp88FOhGSxX7o91by7kXqHgsFOiGjodWpLf2fA56/9uYf+OAAw4KtFVSB32v9M6/QIv7oEAH6Xhoe5t9WbzWGDMyChROOSjQ1m7J16/+8b+r/vjZ++UZMG98Uf6tq0A/f3Wx/9o892n9KoXj8t23Zz9Y3d/V9KfZm6dNqkDXbrg+2lQV0YPi33aeb50/0H6Ma+W1t9EnnQXavKuySMo7+84bXzZuY+2ixl2sP/XlP6xuTz6WdpTtezotTz9b3NQLX3Z0XMfu+8FqLhuRDb7xjestZnjz+KPLs51nJztBC+hlX6BFx/QcqHmQToFZHpjvKNCD6gee/7L7Kgu/qY+sV92UCrTdn+Il/MYNrxXo6ljzCxv11/EYG12weCLr/+kYVKCfVn+v3lwsmqe+/2Udrnpx46lvFqh8LO0o2/e0+qGdn7YLVL1gb0U28MZb1ysKdK95JeAc2Rdo8bKu9y3PpNw82gX6evqBVBHrV1nW5NrP1AV60HHC1OZBpPcapbR2w81WWx5rXtr4T0HHY2zcxeHmzw8p0CsbT6d9USrQzafeKlD1WNpRdtz56rSvp/5xa4x7/Qfd25ENu/H29Q7q6408vg9sw75Ai82k+32x4uDSm18Wr0Or/cB2gS62m4+rPZWrnVcpb/7SB9WuS12cxf9+1LXTslagyxNvnul+LI39vKKnXli8Mv0m3UXS8RhXJ2G23yDtLNCN90AXe7L1zd3svqj+8dZTr/8h3Z56LO1n3L6n8ukVT315unz7ufe9cdmObNiNt69X/kfie1+efvNFz10BE7Iv0MO+V1+NIw5VsXQU6LLejqvDFe2rNHaD6mNTywLt7M+OE+mXp3533HBqofV/W3/R2vEYV28hLO5s4yXu4ea9P1Mn0SjQqymdq90X1T/eeuqtAhWPpTvKjXsq4npz9UTX67L/pUVXZINuvON640+NArbnuEAbu2OLDae7QOuNvtqyOq9Sb3J1bZSl0d2f7QKt3ltt3/DaC+X04nfzSEzHY1zt5R60XvEPKdD65vaqf21ftIpp46m3C7T/sXQ84/Y97a2u1T5itHbIfS89peKmOiIbdOMd1zvg3U8Ysi/QxcbxxC2gOsLRLtC0ybYOYVRX6XhRvNjkvtd3gvzGl4n8ScfH8uujLamFmqV5uPEwuh5j/bq54xSnIQVaN8jBqkA3Lqp+vP3U2wUqHkv7Gbfuae1aXRNYe+6NAu2IbNCNd1yv95w34By4KFB5buDxb//qJ5dnPQWarri2B9W4ymH7EH99aKXrhV/aIzv++aJi39jcMhs33PxgeUfn1VfoeowH6SXq5qbfUfenpxsFWj/sRoFuXLQq0Ge6b6dx+lL/Y2k/49Y9rZ0G1Tq9tr9AuyIbcuNd12vvxgPnx75AxVtlp5+//916Y+ks0NUWltpi4yod21ddoD0v4dNh6Y2P0WzccG+Bbp5H2n6M1UvijhP6z7RA20+9o0D7H0v7GXd13OqN082d787z0w47C7TaKX3ijXddjwKFJfsC7djODp59o3jt/KDxTWhPKtBqO2pdpadAyzMLO7qquSd22GzD1g2PKND0WPaKC7u+Eun8C7T/sbSfcWaBdp0HSoHiYrEv0PZ2Vr1xWJ2IeOW5P/l3/7nvPdCNl8ftq3QX6KVf9+z4rr2ULZq2unL7htcKtPctiO63Gco66HrVbFCgfY+l4xlnvoTvenNmVaCbkQ19Cb95PQoUlhwUaOv47eGsLoDyRMTT4QeR2ldpVtJBetfs6upeWo+l8XV2xQ7PzfqqGze8dhCp9zya7gNd5evmrlfNZ1qg7afeVaB9j6XjGbfuSR9EWjsFYf0Jdn9u/sk33nE9ChSWHBRoeYChsWNR7PtsHFY47DuIVDdEdSi/8yr1bddbZN0WXS/i13fFvq4Pn3Tc8NppTM2iah2F33iMy5vb+TddX2p8pgXafupdBdr3WDqecfueDtbOdep6S3fj+fwmve7ejGzQjXdcjwKFJQ8F+m3r+0A3djDrIus4kb76hPR76aXhxlUaNXm4cSJ71ya/8Vq2fhHfdcOphRp70K1TstqPsX4o/83LHV15pgXafuqdBdr9WHqi3Lin1VM/Xp0I37DxfaAP3q8atSOyQTfecT0KFJY8FOjy9Mfl9/Q0vpG+/ixh+bG9vgJdfdbvZudVVp9n/Hm9hae9xI4X8R2fhe+74VXFlDXxq+pDj+tbc8djXF3cfuHfU6BrdzW8QFtPvfm27dXmjXd33+Yz7r7z8vOXn3d8lPO0ar7Zpf+1/Eb6vyp/ZudPuyMbduPt61GgsOSiQE/rLxiqpE8XNjSas1Ggr69fp30V8WUiXe/RdX0bU/EjHTdcHRK+uX5weOP2Oh7jaf2gOr6p6HC2aeOusgq058tEmrfX/1g6nnHHna+e+s5rnW8FH8zWVfuj7ciG3Xj7ehQoLPko0LVzZtIvwkwb387/sPYeXvMo/MZZ8a2rnDbaefPr7MqSWN/6Woej6xfxHTd8mO74+P2Nfki6HmP3PZ+ubrLVXKu7yivQzaee/uGw+Xh6Hkv7GXfceWq0nZudp5IuJvtqsz7r72RtRzbwxlvXo0BhyUmBrn57ePO7kZffnfvsB1+uH0VeO42p/Mrd1TcZb16l0PuFymVJrJ0X0yrQ9CK+44Y/LW72e+UfPy+/ejjdxdrVW48xXd7SV6DprjILtPMLlTceeu95WK1n3NVxp+W3Rc+e/bj7XPzy9v/y1eLedp59Y+0LkzYiG3zjG9ejQGHJTYH+/fJt6+uL7Xh6LEAsFKiJQ0f7TZ4eCxALBWqh66OTVjw9FiAYCtRA8RXxXr6DzdNjAaKhQM/b8vwgHzt9nh4LEBAFet6W39LR++n5c+XpsQABUaDnrXjN/J03n/xz58HTYwECokABYCQKFABGokABYCQKFABGokABYCQKFABGokABYCQKFABGokABYCQKFABGokABYCQKFABGokABYCQKFABGokAH++or60fgGekopKNETocCHSzymKdHOgrpKJHToUAHizzm6ZGOQjpK5HQo0MEij3l6pKOQjhI5HQp0sMhjnh7pKKSjRE6HAh0s8pinRzoK6SiR06FAB4s85umRjkI6SuR0KNDBIo95eqSjkI4SOR0KdLDIY54e6Siko0ROhwIdLPKYp0c6CukokdOhQAeLPObpkY5COkrkdCjQwSKPeXqko5COEjkdCnSwyGOeHukopKNETocCHSzymKdHOgrpKJHToUAHizzm6ZGOQjpK5HQo0MEij3l6pKOQjhI5HQp0sMhjnh7pKKSjRE6HAh0s8pinRzoK6SiR06FAB4s85umRjkI6SuR0KNDBIo95eqSjkI4SOR0KdLDIY54e6Siko0ROhwIdLPKYp0c6CukokdMZW6CPb92o/nTy4e58/tbd5j82L3r07vzaD++Xf9y/fn/sw/Qg8pinRzoK6SiR0xlboPvzqkAf35oXXvxk9W/Nix7fun7/4W75sw93b2/3WI1FHvP0SEchHSVyOuMK9GR/Xhfo/vz63dNHd+aNvcvmRffmi9bcv/az0/A7oKHHPD3SUUhHiZzOqAL9/bvzukAf7lY7mmVHti8qu7Ns0aN57B3Q0GOeHukopKNETmdMgd6bz9/+XVWg99L/vrP658ZFqUBP7gTfAQ095umRjkI6SuR0RhXoS3+x2J9ctuR+tV9Z/33zorJAi0vC74CGHvP0SEchHSVyOmMPIlWFeXKneun+cLfewVy/qH4PtHcH9CsAiOKcC7Q+Ct+7A2qdBwAMNlmB1icybVxUnAf6o/vFDujJh/P5W4HfB438QmN6pKOQjhI5nan3QNOP3z658+LdR7cCH0mKPObpkY5COkrkdM6nQIsd0PJ0+nuBDyVFHvP0SEchHSVyOlsW6BOPwtc/fXt5VtPR6myncCKPeXqko5COEjmdbQu0Pv9z7TzQzYvKQ/DV2fQ3TqOKPObpkY5COkrkdLYt0Cd9Eqn64dun7IFebKSjkI4SOZ1tC/Tkzvyljc/Cty5angPKe6AXGukopKNETmfbAj191PjqpYe75U7no40vaFqeA1ocXOIo/IXlPJ1/9Ped9QAU52tH2rpATx99OK/P76wKtHnR6Wn6FDzngV5kztOx7i9z1gNQnK8diW+kHyzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkCHSzymKfnPB3r/jJnPQDF+dqRKNDBIo95es7Tse4vc9YDUJyvHYkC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BkI8CukopKNkl1FCgQZCPArpKKSjZJdRQoEGQjwK6Siko2SXUUKBBkI8CukopKNkl1FCgQZCPArpKKSjZJdRQoEGQjwK6Siko2SXUUKBBkI8CukopKNkl1FCgQZCPArpKKSjZJdRQoEGQjwK6Siko2SXUUKBBkI8CukopKNkl1FCgQZCPArpKKSjZJdRQoEGQjwK6Siko2SXUUKBBkI8CukopKNkl1FCgQZCPArpKKSjZJdRQoEGQjwK6Siko2SXUUKBBkI8CukopKNkl1FCgQZCPArpKKSjZJdRQoEGQjwK6Siko2SXUUKBBkI8CukopKNkl1FCgQZCPArpKKSjZJdRQoEGQjwK6Siko2SXUUKBBkI8CukopKNkl1FCgQZCPArpKKSjZJdRQoEGQjwK6Siko2SXUUKBBkI8CukopKNkl1FCgQZCPArpKKSjZJdRQoEGQjwK6Siko2SXUUKBBkI8CukopKNkl1FCgQZCPArpKKSjZJdRQoEGQjwK6Siko2SXUUKBBkI8CukopKNkl1FCgQZCPArpKKSjZJdRQoEGQjwK6Siko2SXUUKBBkI8CukopKNkl1FCgQZCPArpKKSjZJdRQoEGQjwK6Siko2SXUUKBBkI8CukopKNkl1FCgQZCPArpKKSjZJdRQoEGQjwK6Siko2SXUUKBBkI8CukopKNkl1FCgQZCPArpKKSjZJdRQoEGQjwK6Siko2SXUUKBBkI8CukopKNkl1FCgQZCPArpKKSjZJdRQoEGQjwK6Siko2SXUUKBBkI8CukopKNkl1FCgQZCPArpKKSjZJdRQoEGQjwK6Siko2SXUUKBBkI8CukopKNkl1FCgQZCPArpKKSjZJdRQoEGQjwK6Siko2SXUUKBBkI8CukopKNkl1FCgQZCPArpKKSjZJdRQoEGQjwK6Siko2SXUUKBBkI8CukopKNkl1FCgQZCPArpKKSjZJdRQoEGQjwK6Siko2SXUUKBBkI8CukopKNkl1FCgQZCPArpKKSjZJdRQoEGQjwK6Siko2SXUUKBBkI8CukopKNkl1FCgQZCPArpKKSjZJdRQoEGQjwK6Siko2SXUUKBBkI8CukopKNkl1FCgQZCPArpKKSjZJdRQoEGQjwK6Siko2SXUUKBBkI8CukopKNkl1FCgQZCPArpKKSjZJdRQoEGQjwK6Siko2SXUUKBBkI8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" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="specifying-and-estimating-competing-models" class="level1">
+<h1>Specifying and estimating competing models</h1>
+<p>I will fit an intercept-only model and four increasingly complex substantive models.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: left;">Formula</th>
+<th style="text-align: left;">Research rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">mod0: Null</td>
+<td style="text-align: left;"><code>call ~ 1</code></td>
+<td style="text-align: left;">Baseline model</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">mod1: Gender</td>
+<td style="text-align: left;"><code>call ~ gender</code></td>
+<td style="text-align: left;">Getting a call back varies with gender</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">mod2: Gender + Ethnicity</td>
+<td style="text-align: left;"><code>call ~ gender + ethnicity</code></td>
+<td style="text-align: left;">Ethnicity explains additional variation</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">mod3: Gender + Ethnicity + Jobs</td>
+<td style="text-align: left;"><code>call ~ gender + ethnicity + jobs</code></td>
+<td style="text-align: left;">Number of jobs listed explains additional variation</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">mod4: Gender + Ethnicity + Jobs + Experience</td>
+<td style="text-align: left;"><code>call ~ gender + ethnicity + jobs + experience</code></td>
+<td style="text-align: left;">Years of experience explains additional variation</td>
+</tr>
+</tbody>
+</table>
+<div class="cell">
+<details open class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>mod0 <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(call <span class="sc">~</span> <span class="dv">1</span>,<span class="at">data =</span> c_data,</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> <span class="fu">binomial</span>(<span class="at">link =</span> <span class="st">&quot;logit&quot;</span>))</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>mod1 <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  call <span class="sc">~</span> gender,</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> c_data,</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> <span class="fu">binomial</span>(<span class="at">link =</span> <span class="st">&quot;logit&quot;</span>))</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>mod2 <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  call <span class="sc">~</span> gender <span class="sc">+</span> ethnicity,</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> c_data,</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> <span class="fu">binomial</span>(<span class="at">link =</span> <span class="st">&quot;logit&quot;</span>))</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>mod3 <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>  call <span class="sc">~</span> gender <span class="sc">+</span> ethnicity <span class="sc">+</span> jobs,</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> c_data,</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> <span class="fu">binomial</span>(<span class="at">link =</span> <span class="st">&quot;logit&quot;</span>))</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>mod4 <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>  call <span class="sc">~</span> gender <span class="sc">+</span> ethnicity <span class="sc">+</span> jobs <span class="sc">+</span> experience,</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> c_data,</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> <span class="fu">binomial</span>(<span class="at">link =</span> <span class="st">&quot;logit&quot;</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>in console:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(mod0)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(mod1)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(mod2)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(mod3)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(mod4)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(mod4)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>next steps for layla – figure out what the output of these model summaries mean.</p>
 <p>ethnicity is the factor indicating ethnicity (i.e., Caucasian-sounding vs. African-American sounding first name). cauc v afam</p>
 <p>Bertrand, M. and Mullainathan, S. (2004). Are Emily and Greg More Employable Than Lakisha and Jamal? A Field Experiment on Labor Market Discrimination. American Economic Review, 94, 991–1013.</p>
 <p>Are Emily and Greg More Employable Than Lakisha and Jamal? Cross-section data about resume, call-back and employer information for 4,870 fictitious resumes.</p>
 <p>Cross-section data about resume, call-back and employer information for 4,870 fictitious resumes sent in response to employment advertisements in Chicago and Boston in 2001, in a randomized controlled experiment conducted by Bertrand and Mullainathan (2004). The resumes contained information concerning the ethnicity of the applicant. Because ethnicity is not typically included on a resume, resumes were differentiated on the basis of so-called “Caucasian sounding names” (such as Emily Walsh or Gregory Baker) and “African American sounding names” (such as Lakisha Washington or Jamal Jones). A large collection of fictitious resumes were created and the pre-supposed ethnicity (based on the sound of the name) was randomly assigned to each resume. These resumes were sent to prospective employers to see which resumes generated a phone call from the prospective employer.</p>
 <p>explain that its from the AER package and what that means - see help/packages tab in r add headings</p>
+<p>decide which figures to cut, and make the remaining figures pretty, SAVE THEM INTO OBJECTS AND PNGS make sure they are printed in the rendered pages</p>
+<p>check that my headings are properly done</p>
 
 
 <!-- -->
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -5597,203 +5702,290 @@ height: 0px !important;
     }
   });
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> &quot;Capstone Assignment&quot;</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> &quot;Resume Data&quot;</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span><span class="co"> &quot;Layla Hussain&quot;</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co">  html:</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co">    toc: true</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co">    toc-depth: 3</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co">    code-fold: show</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co">    code-tools: true</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="co">    embed-resources: true</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="co">    theme: cosmo</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="an">execute:</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="co">  echo: true</span></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="co">  warning: false</span></span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="co">  message: false</span></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="in">```{r, setup}</span></span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: FALSE</span></span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="co">#Loading the required packages</span></span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmmTMB)</span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
-<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyr)</span>
-<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
-<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(broom.mixed)</span>
-<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(performance)</span>
-<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gt)</span>
-<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readr)</span>
-<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(DHARMa)</span>
-<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggeffects)</span>
-<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a><span class="co"># This is where I got my data set from</span></span>
-<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(AER)</span>
-<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;ResumeNames&quot;</span>)</span>
-<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a><span class="co"># The line below was run in the console to investigate the raw data</span></span>
-<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a><span class="co">#summary(ResumeNames)</span></span>
-<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a><span class="co"># Placing the data frame in an object called data</span></span>
-<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> (ResumeNames)</span>
-<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>This dataset contains data on **4870 resumes**. The binary outcome variable is <span class="in">`call`</span>: whether the resume received a call back from the hiring employer or not. Several other variables summarize characteristics of the resumes that could influence whether they got the call back.</span>
-<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>For this analysis, I will focus on six variables:</span>
-<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>              <span class="pp">|</span>                                                     <span class="pp">|</span>           <span class="pp">|</span></span>
-<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a><span class="pp">|------------------------|------------------------|------------------------|</span></span>
-<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Variable** | **Description**                                     | **Role**  <span class="pp">|</span></span>
-<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Call         <span class="pp">|</span> Whether a resume did or did not receive a call back <span class="pp">|</span> Outcome   <span class="pp">|</span></span>
-<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Gender       <span class="pp">|</span> Gender of the applicant                             <span class="pp">|</span> Predictor <span class="pp">|</span></span>
-<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Ethnicity    <span class="pp">|</span> Ethnicity of the applicant                          <span class="pp">|</span> Predictor <span class="pp">|</span></span>
-<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Jobs         <span class="pp">|</span> Number of jobs listed on resume                     <span class="pp">|</span> Predictor <span class="pp">|</span></span>
-<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Experience   <span class="pp">|</span> Number of years of work experience listed on resume <span class="pp">|</span> Predictor <span class="pp">|</span></span>
-<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Wanted       <span class="pp">|</span> The type of position wanted by employer             <span class="pp">|</span> Predictor <span class="pp">|</span></span>
-<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a>My research question(s): - How are <span class="in">`gender`</span>, <span class="in">`ethnicity`</span>, <span class="in">`jobs`</span>, <span class="in">`experience`</span>, and <span class="in">`wanted`</span> associated with whether the resumes get <span class="in">`call`</span> backs?</span>
-<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a>I expect: </span>
-<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Resumes with **Caucasian-sounding names** are more likely to get call backs. </span>
-<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Resumes with **male name** are more likely to get call backs. </span>
-<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Resumes with **more years of work experience** are more likely to get call backs. </span>
-<span id="cb5-67"><a href="#cb5-67" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Resumes with **more jobs listed on the resume** are not more likely to get call backs.</span>
-<span id="cb5-68"><a href="#cb5-68" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-69"><a href="#cb5-69" aria-hidden="true" tabindex="-1"></a><span class="in">```{r data frame preperation}</span></span>
-<span id="cb5-70"><a href="#cb5-70" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-71"><a href="#cb5-71" aria-hidden="true" tabindex="-1"></a><span class="co"># I am placing the clean data in an data frame object called c_data </span></span>
-<span id="cb5-72"><a href="#cb5-72" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-73"><a href="#cb5-73" aria-hidden="true" tabindex="-1"></a><span class="co"># This data frame contains my variables of interest.</span></span>
-<span id="cb5-74"><a href="#cb5-74" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-75"><a href="#cb5-75" aria-hidden="true" tabindex="-1"></a>c_data <span class="ot">&lt;-</span> data <span class="sc">|&gt;</span> </span>
-<span id="cb5-76"><a href="#cb5-76" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(gender, ethnicity, jobs, experience, call, wanted)</span>
-<span id="cb5-77"><a href="#cb5-77" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-78"><a href="#cb5-78" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb5-79"><a href="#cb5-79" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-80"><a href="#cb5-80" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-81"><a href="#cb5-81" aria-hidden="true" tabindex="-1"></a><span class="in">```{r, descriptives}</span></span>
-<span id="cb5-82"><a href="#cb5-82" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-83"><a href="#cb5-83" aria-hidden="true" tabindex="-1"></a><span class="co"># Creating a table that summarizes the descriptive stats for the continuous variable</span></span>
-<span id="cb5-84"><a href="#cb5-84" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-85"><a href="#cb5-85" aria-hidden="true" tabindex="-1"></a>descriptives <span class="ot">&lt;-</span> c_data <span class="sc">|&gt;</span></span>
-<span id="cb5-86"><a href="#cb5-86" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
-<span id="cb5-87"><a href="#cb5-87" aria-hidden="true" tabindex="-1"></a>    <span class="fu">across</span>(</span>
-<span id="cb5-88"><a href="#cb5-88" aria-hidden="true" tabindex="-1"></a>      <span class="fu">c</span>(jobs, experience),</span>
-<span id="cb5-89"><a href="#cb5-89" aria-hidden="true" tabindex="-1"></a>      <span class="fu">list</span>(<span class="at">mean =</span> mean, <span class="at">sd =</span> sd, <span class="at">min =</span> min, <span class="at">max =</span> max),</span>
-<span id="cb5-90"><a href="#cb5-90" aria-hidden="true" tabindex="-1"></a>      <span class="at">na.rm =</span> <span class="cn">TRUE</span></span>
-<span id="cb5-91"><a href="#cb5-91" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb5-92"><a href="#cb5-92" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb5-93"><a href="#cb5-93" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(</span>
-<span id="cb5-94"><a href="#cb5-94" aria-hidden="true" tabindex="-1"></a>    <span class="fu">everything</span>(),</span>
-<span id="cb5-95"><a href="#cb5-95" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_to =</span> <span class="fu">c</span>(<span class="st">&quot;variable&quot;</span>, <span class="st">&quot;.value&quot;</span>),</span>
-<span id="cb5-96"><a href="#cb5-96" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_sep =</span> <span class="st">&quot;_&quot;</span></span>
-<span id="cb5-97"><a href="#cb5-97" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb5-98"><a href="#cb5-98" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-99"><a href="#cb5-99" aria-hidden="true" tabindex="-1"></a>descriptives <span class="sc">|&gt;</span></span>
-<span id="cb5-100"><a href="#cb5-100" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb5-101"><a href="#cb5-101" aria-hidden="true" tabindex="-1"></a>    <span class="at">variable =</span> dplyr<span class="sc">::</span><span class="fu">recode</span>(</span>
-<span id="cb5-102"><a href="#cb5-102" aria-hidden="true" tabindex="-1"></a>      variable,</span>
-<span id="cb5-103"><a href="#cb5-103" aria-hidden="true" tabindex="-1"></a>      <span class="at">jobs =</span> <span class="st">&quot;Jobs&quot;</span>,</span>
-<span id="cb5-104"><a href="#cb5-104" aria-hidden="true" tabindex="-1"></a>      <span class="at">experience =</span> <span class="st">&quot;Experience&quot;</span></span>
-<span id="cb5-105"><a href="#cb5-105" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb5-106"><a href="#cb5-106" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb5-107"><a href="#cb5-107" aria-hidden="true" tabindex="-1"></a>  <span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
-<span id="cb5-108"><a href="#cb5-108" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cols_label</span>(</span>
-<span id="cb5-109"><a href="#cb5-109" aria-hidden="true" tabindex="-1"></a>    <span class="at">variable =</span> <span class="st">&quot;Variable&quot;</span>,</span>
-<span id="cb5-110"><a href="#cb5-110" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean =</span> <span class="st">&quot;Mean&quot;</span>,</span>
-<span id="cb5-111"><a href="#cb5-111" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd =</span> <span class="st">&quot;Standard Deviation&quot;</span>,</span>
-<span id="cb5-112"><a href="#cb5-112" aria-hidden="true" tabindex="-1"></a>    <span class="at">min =</span> <span class="st">&quot;Minimum&quot;</span>,</span>
-<span id="cb5-113"><a href="#cb5-113" aria-hidden="true" tabindex="-1"></a>    <span class="at">max =</span> <span class="st">&quot;Maximum&quot;</span></span>
-<span id="cb5-114"><a href="#cb5-114" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb5-115"><a href="#cb5-115" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fmt_number</span>(<span class="at">columns =</span> <span class="fu">where</span>(is.numeric), <span class="at">decimals =</span> <span class="dv">2</span>) <span class="sc">|&gt;</span></span>
-<span id="cb5-116"><a href="#cb5-116" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_header</span>(</span>
-<span id="cb5-117"><a href="#cb5-117" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Descriptive Statistics&quot;</span></span>
-<span id="cb5-118"><a href="#cb5-118" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb5-119"><a href="#cb5-119" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-120"><a href="#cb5-120" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-121"><a href="#cb5-121" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb5-122"><a href="#cb5-122" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-123"><a href="#cb5-123" aria-hidden="true" tabindex="-1"></a><span class="in">```{r, counts}</span></span>
-<span id="cb5-124"><a href="#cb5-124" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-125"><a href="#cb5-125" aria-hidden="true" tabindex="-1"></a>c_data <span class="sc">|&gt;</span></span>
-<span id="cb5-126"><a href="#cb5-126" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(gender, ethnicity, wanted) <span class="sc">|&gt;</span></span>
-<span id="cb5-127"><a href="#cb5-127" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(</span>
-<span id="cb5-128"><a href="#cb5-128" aria-hidden="true" tabindex="-1"></a>    <span class="fu">everything</span>(),</span>
-<span id="cb5-129"><a href="#cb5-129" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_to =</span> <span class="st">&quot;Variable&quot;</span>,</span>
-<span id="cb5-130"><a href="#cb5-130" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_to =</span> <span class="st">&quot;Category&quot;</span></span>
-<span id="cb5-131"><a href="#cb5-131" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb5-132"><a href="#cb5-132" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(Variable, Category) <span class="sc">|&gt;</span></span>
-<span id="cb5-133"><a href="#cb5-133" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb5-134"><a href="#cb5-134" aria-hidden="true" tabindex="-1"></a>    <span class="at">Variable =</span> dplyr<span class="sc">::</span><span class="fu">recode</span>(</span>
-<span id="cb5-135"><a href="#cb5-135" aria-hidden="true" tabindex="-1"></a>      Variable,</span>
-<span id="cb5-136"><a href="#cb5-136" aria-hidden="true" tabindex="-1"></a>      <span class="at">gender =</span> <span class="st">&quot;Gender&quot;</span>,</span>
-<span id="cb5-137"><a href="#cb5-137" aria-hidden="true" tabindex="-1"></a>      <span class="at">ethnicity =</span> <span class="st">&quot;Ethnicity&quot;</span>,</span>
-<span id="cb5-138"><a href="#cb5-138" aria-hidden="true" tabindex="-1"></a>      <span class="at">wanted =</span> <span class="st">&quot;Job Type&quot;</span></span>
-<span id="cb5-139"><a href="#cb5-139" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb5-140"><a href="#cb5-140" aria-hidden="true" tabindex="-1"></a>    <span class="at">Category =</span> stringr<span class="sc">::</span><span class="fu">str_to_title</span>(Category)</span>
-<span id="cb5-141"><a href="#cb5-141" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb5-142"><a href="#cb5-142" aria-hidden="true" tabindex="-1"></a>  <span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
-<span id="cb5-143"><a href="#cb5-143" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cols_label</span>(</span>
-<span id="cb5-144"><a href="#cb5-144" aria-hidden="true" tabindex="-1"></a>    <span class="at">Variable =</span> <span class="st">&quot;Predictor&quot;</span>,</span>
-<span id="cb5-145"><a href="#cb5-145" aria-hidden="true" tabindex="-1"></a>    <span class="at">Category =</span> <span class="st">&quot;Category&quot;</span>,</span>
-<span id="cb5-146"><a href="#cb5-146" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="st">&quot;Count&quot;</span></span>
-<span id="cb5-147"><a href="#cb5-147" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb5-148"><a href="#cb5-148" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_header</span>(</span>
-<span id="cb5-149"><a href="#cb5-149" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Categorical Predictor Frequencies&quot;</span>,</span>
-<span id="cb5-150"><a href="#cb5-150" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">&quot;Frequency counts for each categorical predictor&quot;</span></span>
-<span id="cb5-151"><a href="#cb5-151" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb5-152"><a href="#cb5-152" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-153"><a href="#cb5-153" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb5-154"><a href="#cb5-154" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-157"><a href="#cb5-157" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb5-158"><a href="#cb5-158" aria-hidden="true" tabindex="-1"></a>callback_counts <span class="ot">&lt;-</span> c_data <span class="sc">|&gt;</span></span>
-<span id="cb5-159"><a href="#cb5-159" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(call <span class="sc">==</span> <span class="st">&quot;yes&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb5-160"><a href="#cb5-160" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(ethnicity, gender) <span class="sc">|&gt;</span></span>
-<span id="cb5-161"><a href="#cb5-161" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb5-162"><a href="#cb5-162" aria-hidden="true" tabindex="-1"></a>    <span class="at">group =</span> <span class="fu">interaction</span>(ethnicity, gender),</span>
-<span id="cb5-163"><a href="#cb5-163" aria-hidden="true" tabindex="-1"></a>    <span class="at">group =</span> dplyr<span class="sc">::</span><span class="fu">recode</span>(</span>
-<span id="cb5-164"><a href="#cb5-164" aria-hidden="true" tabindex="-1"></a>      group,</span>
-<span id="cb5-165"><a href="#cb5-165" aria-hidden="true" tabindex="-1"></a>      <span class="at">cauc.female =</span> <span class="st">&quot;Caucasian Female&quot;</span>,</span>
-<span id="cb5-166"><a href="#cb5-166" aria-hidden="true" tabindex="-1"></a>      <span class="at">cauc.male =</span> <span class="st">&quot;Caucasian Male&quot;</span>,</span>
-<span id="cb5-167"><a href="#cb5-167" aria-hidden="true" tabindex="-1"></a>      <span class="at">afam.female =</span> <span class="st">&quot;African American Female&quot;</span>,</span>
-<span id="cb5-168"><a href="#cb5-168" aria-hidden="true" tabindex="-1"></a>      <span class="at">afam.male =</span> <span class="st">&quot;African American Male&quot;</span></span>
-<span id="cb5-169"><a href="#cb5-169" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb5-170"><a href="#cb5-170" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb5-171"><a href="#cb5-171" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-172"><a href="#cb5-172" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(callback_counts, <span class="fu">aes</span>(<span class="at">x =</span> group, <span class="at">y =</span> n)) <span class="sc">+</span></span>
-<span id="cb5-173"><a href="#cb5-173" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
-<span id="cb5-174"><a href="#cb5-174" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb5-175"><a href="#cb5-175" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Number of Callbacks by Ethnicity and Gender&quot;</span>,</span>
-<span id="cb5-176"><a href="#cb5-176" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Demographic Group&quot;</span>,</span>
-<span id="cb5-177"><a href="#cb5-177" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Number of Callbacks&quot;</span></span>
-<span id="cb5-178"><a href="#cb5-178" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb5-179"><a href="#cb5-179" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span>
-<span id="cb5-180"><a href="#cb5-180" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-181"><a href="#cb5-181" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb5-182"><a href="#cb5-182" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-183"><a href="#cb5-183" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-184"><a href="#cb5-184" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-185"><a href="#cb5-185" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-186"><a href="#cb5-186" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-187"><a href="#cb5-187" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-188"><a href="#cb5-188" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-189"><a href="#cb5-189" aria-hidden="true" tabindex="-1"></a>ethnicity is the factor indicating ethnicity (i.e., Caucasian-sounding vs. African-American sounding first name). cauc v afam</span>
-<span id="cb5-190"><a href="#cb5-190" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-191"><a href="#cb5-191" aria-hidden="true" tabindex="-1"></a>Bertrand, M. and Mullainathan, S. (2004). Are Emily and Greg More Employable Than Lakisha and Jamal? A Field Experiment on Labor Market Discrimination. American Economic Review, 94, 991–1013.</span>
-<span id="cb5-192"><a href="#cb5-192" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-193"><a href="#cb5-193" aria-hidden="true" tabindex="-1"></a>Are Emily and Greg More Employable Than Lakisha and Jamal? Cross-section data about resume, call-back and employer information for 4,870 fictitious resumes.</span>
-<span id="cb5-194"><a href="#cb5-194" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-195"><a href="#cb5-195" aria-hidden="true" tabindex="-1"></a>Cross-section data about resume, call-back and employer information for 4,870 fictitious resumes sent in response to employment advertisements in Chicago and Boston in 2001, in a randomized controlled experiment conducted by Bertrand and Mullainathan (2004). The resumes contained information concerning the ethnicity of the applicant. Because ethnicity is not typically included on a resume, resumes were differentiated on the basis of so-called “Caucasian sounding names” (such as Emily Walsh or Gregory Baker) and “African American sounding names” (such as Lakisha Washington or Jamal Jones). A large collection of fictitious resumes were created and the pre-supposed ethnicity (based on the sound of the name) was randomly assigned to each resume. These resumes were sent to prospective employers to see which resumes generated a phone call from the prospective employer.</span>
-<span id="cb5-196"><a href="#cb5-196" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-197"><a href="#cb5-197" aria-hidden="true" tabindex="-1"></a>explain that its from the AER package and what that means - see help/packages tab in r</span>
-<span id="cb5-198"><a href="#cb5-198" aria-hidden="true" tabindex="-1"></a>add headings </span>
-</code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> &quot;Capstone Assignment&quot;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> &quot;Resume Data&quot;</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span><span class="co"> &quot;Layla Hussain&quot;</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="co">  html:</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co">    toc: true</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="co">    toc-depth: 3</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co">    code-fold: show</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="co">    code-tools: true</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="co">    embed-resources: true</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="co">    theme: cosmo</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="an">execute:</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="co">  echo: true</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="co">  warning: false</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="co">  message: false</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="fu"># Data Exploration</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="in">```{r, setup}</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: FALSE</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a><span class="co">#Loading the required packages</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmmTMB)</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyr)</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(broom.mixed)</span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(performance)</span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gt)</span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readr)</span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(DHARMa)</span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggeffects)</span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a><span class="co"># This is where I got my data set from</span></span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(AER)</span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;ResumeNames&quot;</span>)</span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a><span class="co"># The line below was run in the console to investigate the raw data</span></span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a><span class="co">#summary(ResumeNames)</span></span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a><span class="co"># Placing the data frame in an object called data</span></span>
+<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> (ResumeNames)</span>
+<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-49"><a href="#cb8-49" aria-hidden="true" tabindex="-1"></a>This dataset contains data on **4870 resumes**. The binary outcome variable is <span class="in">`call`</span>: whether the resume received a call back from the hiring employer or not. Several other variables summarize characteristics of the resumes that could influence whether they got the call back.</span>
+<span id="cb8-50"><a href="#cb8-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-51"><a href="#cb8-51" aria-hidden="true" tabindex="-1"></a>For this analysis, I will focus on six variables:</span>
+<span id="cb8-52"><a href="#cb8-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-53"><a href="#cb8-53" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>              <span class="pp">|</span>                                                     <span class="pp">|</span>           <span class="pp">|</span></span>
+<span id="cb8-54"><a href="#cb8-54" aria-hidden="true" tabindex="-1"></a><span class="pp">|------------------------|------------------------|------------------------|</span></span>
+<span id="cb8-55"><a href="#cb8-55" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Variable** | **Description**                                     | **Role**  <span class="pp">|</span></span>
+<span id="cb8-56"><a href="#cb8-56" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Call         <span class="pp">|</span> Whether a resume did or did not receive a call back <span class="pp">|</span> Outcome   <span class="pp">|</span></span>
+<span id="cb8-57"><a href="#cb8-57" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Gender       <span class="pp">|</span> Gender of the applicant                             <span class="pp">|</span> Predictor <span class="pp">|</span></span>
+<span id="cb8-58"><a href="#cb8-58" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Ethnicity    <span class="pp">|</span> Ethnicity of the applicant                          <span class="pp">|</span> Predictor <span class="pp">|</span></span>
+<span id="cb8-59"><a href="#cb8-59" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Jobs         <span class="pp">|</span> Number of jobs listed on resume                     <span class="pp">|</span> Predictor <span class="pp">|</span></span>
+<span id="cb8-60"><a href="#cb8-60" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Experience   <span class="pp">|</span> Number of years of work experience listed on resume <span class="pp">|</span> Predictor <span class="pp">|</span></span>
+<span id="cb8-61"><a href="#cb8-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-62"><a href="#cb8-62" aria-hidden="true" tabindex="-1"></a>My research question(s): - How are <span class="in">`gender`</span>, <span class="in">`ethnicity`</span>, <span class="in">`jobs`</span>, and <span class="in">`experience`</span> associated with whether the resumes got <span class="in">`call`</span> backs?</span>
+<span id="cb8-63"><a href="#cb8-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-64"><a href="#cb8-64" aria-hidden="true" tabindex="-1"></a>I expect: - Resumes with **Caucasian-sounding names** are more likely to get call backs. - Resumes with **male name** are more likely to get call backs. - Resumes with **more years of work experience** are more likely to get call backs. - Resumes with **more jobs listed** are not more likely to get call backs.</span>
+<span id="cb8-65"><a href="#cb8-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-66"><a href="#cb8-66" aria-hidden="true" tabindex="-1"></a><span class="in">```{r data frame prep}</span></span>
+<span id="cb8-67"><a href="#cb8-67" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-68"><a href="#cb8-68" aria-hidden="true" tabindex="-1"></a><span class="co"># I am placing the clean data in an data frame object called c_data </span></span>
+<span id="cb8-69"><a href="#cb8-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-70"><a href="#cb8-70" aria-hidden="true" tabindex="-1"></a><span class="co"># This data frame contains my variables of interest.</span></span>
+<span id="cb8-71"><a href="#cb8-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-72"><a href="#cb8-72" aria-hidden="true" tabindex="-1"></a>c_data <span class="ot">&lt;-</span> data <span class="sc">|&gt;</span> </span>
+<span id="cb8-73"><a href="#cb8-73" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(gender, ethnicity, jobs, experience, call)</span>
+<span id="cb8-74"><a href="#cb8-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-75"><a href="#cb8-75" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-76"><a href="#cb8-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-77"><a href="#cb8-77" aria-hidden="true" tabindex="-1"></a><span class="in">```{r, descriptives}</span></span>
+<span id="cb8-78"><a href="#cb8-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-79"><a href="#cb8-79" aria-hidden="true" tabindex="-1"></a><span class="co"># Creating a df that summarizes the descriptive stats for the continuous variable</span></span>
+<span id="cb8-80"><a href="#cb8-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-81"><a href="#cb8-81" aria-hidden="true" tabindex="-1"></a>descriptives <span class="ot">&lt;-</span> c_data <span class="sc">|&gt;</span></span>
+<span id="cb8-82"><a href="#cb8-82" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb8-83"><a href="#cb8-83" aria-hidden="true" tabindex="-1"></a>    <span class="fu">across</span>(</span>
+<span id="cb8-84"><a href="#cb8-84" aria-hidden="true" tabindex="-1"></a>      <span class="fu">c</span>(jobs, experience),</span>
+<span id="cb8-85"><a href="#cb8-85" aria-hidden="true" tabindex="-1"></a>      <span class="fu">list</span>(<span class="at">mean =</span> mean, <span class="at">sd =</span> sd, <span class="at">min =</span> min, <span class="at">max =</span> max),</span>
+<span id="cb8-86"><a href="#cb8-86" aria-hidden="true" tabindex="-1"></a>      <span class="at">na.rm =</span> <span class="cn">TRUE</span></span>
+<span id="cb8-87"><a href="#cb8-87" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb8-88"><a href="#cb8-88" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb8-89"><a href="#cb8-89" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(</span>
+<span id="cb8-90"><a href="#cb8-90" aria-hidden="true" tabindex="-1"></a>    <span class="fu">everything</span>(),</span>
+<span id="cb8-91"><a href="#cb8-91" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_to =</span> <span class="fu">c</span>(<span class="st">&quot;variable&quot;</span>, <span class="st">&quot;.value&quot;</span>),</span>
+<span id="cb8-92"><a href="#cb8-92" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_sep =</span> <span class="st">&quot;_&quot;</span></span>
+<span id="cb8-93"><a href="#cb8-93" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb8-94"><a href="#cb8-94" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-95"><a href="#cb8-95" aria-hidden="true" tabindex="-1"></a><span class="co"># Turning the df into a nice table</span></span>
+<span id="cb8-96"><a href="#cb8-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-97"><a href="#cb8-97" aria-hidden="true" tabindex="-1"></a>descriptives <span class="sc">|&gt;</span></span>
+<span id="cb8-98"><a href="#cb8-98" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb8-99"><a href="#cb8-99" aria-hidden="true" tabindex="-1"></a>    <span class="at">variable =</span> dplyr<span class="sc">::</span><span class="fu">recode</span>(</span>
+<span id="cb8-100"><a href="#cb8-100" aria-hidden="true" tabindex="-1"></a>      variable,</span>
+<span id="cb8-101"><a href="#cb8-101" aria-hidden="true" tabindex="-1"></a>      <span class="at">jobs =</span> <span class="st">&quot;Jobs&quot;</span>,</span>
+<span id="cb8-102"><a href="#cb8-102" aria-hidden="true" tabindex="-1"></a>      <span class="at">experience =</span> <span class="st">&quot;Experience&quot;</span></span>
+<span id="cb8-103"><a href="#cb8-103" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb8-104"><a href="#cb8-104" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb8-105"><a href="#cb8-105" aria-hidden="true" tabindex="-1"></a>  <span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
+<span id="cb8-106"><a href="#cb8-106" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cols_label</span>(</span>
+<span id="cb8-107"><a href="#cb8-107" aria-hidden="true" tabindex="-1"></a>    <span class="at">variable =</span> <span class="st">&quot;Variable&quot;</span>,</span>
+<span id="cb8-108"><a href="#cb8-108" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean =</span> <span class="st">&quot;Mean&quot;</span>,</span>
+<span id="cb8-109"><a href="#cb8-109" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd =</span> <span class="st">&quot;Standard Deviation&quot;</span>,</span>
+<span id="cb8-110"><a href="#cb8-110" aria-hidden="true" tabindex="-1"></a>    <span class="at">min =</span> <span class="st">&quot;Minimum&quot;</span>,</span>
+<span id="cb8-111"><a href="#cb8-111" aria-hidden="true" tabindex="-1"></a>    <span class="at">max =</span> <span class="st">&quot;Maximum&quot;</span></span>
+<span id="cb8-112"><a href="#cb8-112" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb8-113"><a href="#cb8-113" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fmt_number</span>(<span class="at">columns =</span> <span class="fu">where</span>(is.numeric), <span class="at">decimals =</span> <span class="dv">2</span>) <span class="sc">|&gt;</span></span>
+<span id="cb8-114"><a href="#cb8-114" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_header</span>(</span>
+<span id="cb8-115"><a href="#cb8-115" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Descriptive Statistics&quot;</span></span>
+<span id="cb8-116"><a href="#cb8-116" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb8-117"><a href="#cb8-117" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-118"><a href="#cb8-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-119"><a href="#cb8-119" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-120"><a href="#cb8-120" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-121"><a href="#cb8-121" aria-hidden="true" tabindex="-1"></a><span class="in">```{r, counts}</span></span>
+<span id="cb8-122"><a href="#cb8-122" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-123"><a href="#cb8-123" aria-hidden="true" tabindex="-1"></a><span class="co"># Creating a table of the counts for my variables of interest. These are independent counts</span></span>
+<span id="cb8-124"><a href="#cb8-124" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-125"><a href="#cb8-125" aria-hidden="true" tabindex="-1"></a>c_data <span class="sc">|&gt;</span></span>
+<span id="cb8-126"><a href="#cb8-126" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(gender, ethnicity) <span class="sc">|&gt;</span></span>
+<span id="cb8-127"><a href="#cb8-127" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(</span>
+<span id="cb8-128"><a href="#cb8-128" aria-hidden="true" tabindex="-1"></a>    <span class="fu">everything</span>(),</span>
+<span id="cb8-129"><a href="#cb8-129" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_to =</span> <span class="st">&quot;Variable&quot;</span>,</span>
+<span id="cb8-130"><a href="#cb8-130" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_to =</span> <span class="st">&quot;Category&quot;</span></span>
+<span id="cb8-131"><a href="#cb8-131" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb8-132"><a href="#cb8-132" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(Variable, Category) <span class="sc">|&gt;</span></span>
+<span id="cb8-133"><a href="#cb8-133" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb8-134"><a href="#cb8-134" aria-hidden="true" tabindex="-1"></a>    <span class="at">Variable =</span> dplyr<span class="sc">::</span><span class="fu">recode</span>(</span>
+<span id="cb8-135"><a href="#cb8-135" aria-hidden="true" tabindex="-1"></a>      Variable,</span>
+<span id="cb8-136"><a href="#cb8-136" aria-hidden="true" tabindex="-1"></a>      <span class="at">gender =</span> <span class="st">&quot;Gender&quot;</span>,</span>
+<span id="cb8-137"><a href="#cb8-137" aria-hidden="true" tabindex="-1"></a>      <span class="at">ethnicity =</span> <span class="st">&quot;Ethnicity&quot;</span>,</span>
+<span id="cb8-138"><a href="#cb8-138" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb8-139"><a href="#cb8-139" aria-hidden="true" tabindex="-1"></a>    <span class="at">Category =</span> stringr<span class="sc">::</span><span class="fu">str_to_title</span>(Category)</span>
+<span id="cb8-140"><a href="#cb8-140" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb8-141"><a href="#cb8-141" aria-hidden="true" tabindex="-1"></a>  <span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
+<span id="cb8-142"><a href="#cb8-142" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cols_label</span>(</span>
+<span id="cb8-143"><a href="#cb8-143" aria-hidden="true" tabindex="-1"></a>    <span class="at">Variable =</span> <span class="st">&quot;Predictor&quot;</span>,</span>
+<span id="cb8-144"><a href="#cb8-144" aria-hidden="true" tabindex="-1"></a>    <span class="at">Category =</span> <span class="st">&quot;Category&quot;</span>,</span>
+<span id="cb8-145"><a href="#cb8-145" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="st">&quot;Count&quot;</span></span>
+<span id="cb8-146"><a href="#cb8-146" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb8-147"><a href="#cb8-147" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_header</span>(</span>
+<span id="cb8-148"><a href="#cb8-148" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Categorical Predictor Frequencies&quot;</span>,</span>
+<span id="cb8-149"><a href="#cb8-149" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">&quot;Frequency counts for each categorical predictor&quot;</span></span>
+<span id="cb8-150"><a href="#cb8-150" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb8-151"><a href="#cb8-151" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-152"><a href="#cb8-152" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-153"><a href="#cb8-153" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-154"><a href="#cb8-154" aria-hidden="true" tabindex="-1"></a><span class="fu"># GET RID OF THIS GRAPH LAYLAAAAA AAAAAAA</span></span>
+<span id="cb8-155"><a href="#cb8-155" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-156"><a href="#cb8-156" aria-hidden="true" tabindex="-1"></a><span class="in">```{r call back counts}</span></span>
+<span id="cb8-157"><a href="#cb8-157" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-158"><a href="#cb8-158" aria-hidden="true" tabindex="-1"></a>callback_counts <span class="ot">&lt;-</span> c_data <span class="sc">|&gt;</span></span>
+<span id="cb8-159"><a href="#cb8-159" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(call <span class="sc">==</span> <span class="st">&quot;yes&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb8-160"><a href="#cb8-160" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(ethnicity, gender) <span class="sc">|&gt;</span></span>
+<span id="cb8-161"><a href="#cb8-161" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb8-162"><a href="#cb8-162" aria-hidden="true" tabindex="-1"></a>    <span class="at">group =</span> <span class="fu">interaction</span>(ethnicity, gender),</span>
+<span id="cb8-163"><a href="#cb8-163" aria-hidden="true" tabindex="-1"></a>    <span class="at">group =</span> dplyr<span class="sc">::</span><span class="fu">recode</span>(</span>
+<span id="cb8-164"><a href="#cb8-164" aria-hidden="true" tabindex="-1"></a>      group,</span>
+<span id="cb8-165"><a href="#cb8-165" aria-hidden="true" tabindex="-1"></a>      <span class="at">cauc.female =</span> <span class="st">&quot;Caucasian Female&quot;</span>,</span>
+<span id="cb8-166"><a href="#cb8-166" aria-hidden="true" tabindex="-1"></a>      <span class="at">cauc.male =</span> <span class="st">&quot;Caucasian Male&quot;</span>,</span>
+<span id="cb8-167"><a href="#cb8-167" aria-hidden="true" tabindex="-1"></a>      <span class="at">afam.female =</span> <span class="st">&quot;African American Female&quot;</span>,</span>
+<span id="cb8-168"><a href="#cb8-168" aria-hidden="true" tabindex="-1"></a>      <span class="at">afam.male =</span> <span class="st">&quot;African American Male&quot;</span></span>
+<span id="cb8-169"><a href="#cb8-169" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb8-170"><a href="#cb8-170" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb8-171"><a href="#cb8-171" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-172"><a href="#cb8-172" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(callback_counts, <span class="fu">aes</span>(<span class="at">x =</span> group, <span class="at">y =</span> n)) <span class="sc">+</span></span>
+<span id="cb8-173"><a href="#cb8-173" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb8-174"><a href="#cb8-174" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb8-175"><a href="#cb8-175" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Number of Callbacks by Ethnicity and Gender&quot;</span>,</span>
+<span id="cb8-176"><a href="#cb8-176" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Demographic Group&quot;</span>,</span>
+<span id="cb8-177"><a href="#cb8-177" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Number of Callbacks&quot;</span></span>
+<span id="cb8-178"><a href="#cb8-178" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb8-179"><a href="#cb8-179" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span>
+<span id="cb8-180"><a href="#cb8-180" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-181"><a href="#cb8-181" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-182"><a href="#cb8-182" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-183"><a href="#cb8-183" aria-hidden="true" tabindex="-1"></a><span class="in">```{r call back rates}</span></span>
+<span id="cb8-184"><a href="#cb8-184" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-185"><a href="#cb8-185" aria-hidden="true" tabindex="-1"></a>callback_rates <span class="ot">&lt;-</span> c_data <span class="sc">|&gt;</span></span>
+<span id="cb8-186"><a href="#cb8-186" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(ethnicity, gender) <span class="sc">|&gt;</span></span>
+<span id="cb8-187"><a href="#cb8-187" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb8-188"><a href="#cb8-188" aria-hidden="true" tabindex="-1"></a>    <span class="at">total =</span> <span class="fu">n</span>(),</span>
+<span id="cb8-189"><a href="#cb8-189" aria-hidden="true" tabindex="-1"></a>    <span class="at">callbacks =</span> <span class="fu">sum</span>(call <span class="sc">==</span> <span class="st">&quot;yes&quot;</span>),</span>
+<span id="cb8-190"><a href="#cb8-190" aria-hidden="true" tabindex="-1"></a>    <span class="at">callback_rate =</span> callbacks <span class="sc">/</span> total,</span>
+<span id="cb8-191"><a href="#cb8-191" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
+<span id="cb8-192"><a href="#cb8-192" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb8-193"><a href="#cb8-193" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb8-194"><a href="#cb8-194" aria-hidden="true" tabindex="-1"></a>    <span class="at">group =</span> <span class="fu">interaction</span>(ethnicity, gender),</span>
+<span id="cb8-195"><a href="#cb8-195" aria-hidden="true" tabindex="-1"></a>    <span class="at">group =</span> dplyr<span class="sc">::</span><span class="fu">recode</span>(</span>
+<span id="cb8-196"><a href="#cb8-196" aria-hidden="true" tabindex="-1"></a>      group,</span>
+<span id="cb8-197"><a href="#cb8-197" aria-hidden="true" tabindex="-1"></a>      <span class="at">cauc.female =</span> <span class="st">&quot;Caucasian Female&quot;</span>,</span>
+<span id="cb8-198"><a href="#cb8-198" aria-hidden="true" tabindex="-1"></a>      <span class="at">cauc.male =</span> <span class="st">&quot;Caucasian Male&quot;</span>,</span>
+<span id="cb8-199"><a href="#cb8-199" aria-hidden="true" tabindex="-1"></a>      <span class="at">afam.female =</span> <span class="st">&quot;African American Female&quot;</span>,</span>
+<span id="cb8-200"><a href="#cb8-200" aria-hidden="true" tabindex="-1"></a>      <span class="at">afam.male =</span> <span class="st">&quot;African American Male&quot;</span></span>
+<span id="cb8-201"><a href="#cb8-201" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb8-202"><a href="#cb8-202" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb8-203"><a href="#cb8-203" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-204"><a href="#cb8-204" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(callback_rates, <span class="fu">aes</span>(<span class="at">x =</span> group, <span class="at">y =</span> callback_rate)) <span class="sc">+</span></span>
+<span id="cb8-205"><a href="#cb8-205" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb8-206"><a href="#cb8-206" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> scales<span class="sc">::</span>percent) <span class="sc">+</span></span>
+<span id="cb8-207"><a href="#cb8-207" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb8-208"><a href="#cb8-208" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Callback Rate by Ethnicity and Gender&quot;</span>,</span>
+<span id="cb8-209"><a href="#cb8-209" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Demographic Group&quot;</span>,</span>
+<span id="cb8-210"><a href="#cb8-210" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Callback Rate&quot;</span></span>
+<span id="cb8-211"><a href="#cb8-211" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb8-212"><a href="#cb8-212" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span>
+<span id="cb8-213"><a href="#cb8-213" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-214"><a href="#cb8-214" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-215"><a href="#cb8-215" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-216"><a href="#cb8-216" aria-hidden="true" tabindex="-1"></a><span class="fu"># Specifying and estimating competing models</span></span>
+<span id="cb8-217"><a href="#cb8-217" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-218"><a href="#cb8-218" aria-hidden="true" tabindex="-1"></a>I will fit an intercept-only model and four increasingly complex substantive models.</span>
+<span id="cb8-219"><a href="#cb8-219" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-220"><a href="#cb8-220" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Model <span class="pp">|</span> Formula <span class="pp">|</span> Research rationale <span class="pp">|</span></span>
+<span id="cb8-221"><a href="#cb8-221" aria-hidden="true" tabindex="-1"></a><span class="pp">|:-----------------------|:-----------------------|:-----------------------|</span></span>
+<span id="cb8-222"><a href="#cb8-222" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> mod0: Null <span class="pp">|</span> <span class="in">`call ~ 1`</span> <span class="pp">|</span> Baseline model <span class="pp">|</span></span>
+<span id="cb8-223"><a href="#cb8-223" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> mod1: Gender <span class="pp">|</span> <span class="in">`call ~ gender`</span> <span class="pp">|</span> Getting a call back varies with gender <span class="pp">|</span></span>
+<span id="cb8-224"><a href="#cb8-224" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> mod2: Gender + Ethnicity <span class="pp">|</span> <span class="in">`call ~ gender + ethnicity`</span> <span class="pp">|</span> Ethnicity explains additional variation <span class="pp">|</span></span>
+<span id="cb8-225"><a href="#cb8-225" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> mod3: Gender + Ethnicity + Jobs <span class="pp">|</span> <span class="in">`call ~ gender + ethnicity + jobs`</span> <span class="pp">|</span> Number of jobs listed explains additional variation <span class="pp">|</span></span>
+<span id="cb8-226"><a href="#cb8-226" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> mod4: Gender + Ethnicity + Jobs + Experience <span class="pp">|</span> <span class="in">`call ~ gender + ethnicity + jobs + experience`</span> <span class="pp">|</span> Years of experience explains additional variation <span class="pp">|</span></span>
+<span id="cb8-227"><a href="#cb8-227" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-228"><a href="#cb8-228" aria-hidden="true" tabindex="-1"></a><span class="in">```{r model fit}</span></span>
+<span id="cb8-229"><a href="#cb8-229" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-230"><a href="#cb8-230" aria-hidden="true" tabindex="-1"></a>mod0 <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(call <span class="sc">~</span> <span class="dv">1</span>,<span class="at">data =</span> c_data,</span>
+<span id="cb8-231"><a href="#cb8-231" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> <span class="fu">binomial</span>(<span class="at">link =</span> <span class="st">&quot;logit&quot;</span>))</span>
+<span id="cb8-232"><a href="#cb8-232" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-233"><a href="#cb8-233" aria-hidden="true" tabindex="-1"></a>mod1 <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
+<span id="cb8-234"><a href="#cb8-234" aria-hidden="true" tabindex="-1"></a>  call <span class="sc">~</span> gender,</span>
+<span id="cb8-235"><a href="#cb8-235" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> c_data,</span>
+<span id="cb8-236"><a href="#cb8-236" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> <span class="fu">binomial</span>(<span class="at">link =</span> <span class="st">&quot;logit&quot;</span>))</span>
+<span id="cb8-237"><a href="#cb8-237" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-238"><a href="#cb8-238" aria-hidden="true" tabindex="-1"></a>mod2 <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
+<span id="cb8-239"><a href="#cb8-239" aria-hidden="true" tabindex="-1"></a>  call <span class="sc">~</span> gender <span class="sc">+</span> ethnicity,</span>
+<span id="cb8-240"><a href="#cb8-240" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> c_data,</span>
+<span id="cb8-241"><a href="#cb8-241" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> <span class="fu">binomial</span>(<span class="at">link =</span> <span class="st">&quot;logit&quot;</span>))</span>
+<span id="cb8-242"><a href="#cb8-242" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-243"><a href="#cb8-243" aria-hidden="true" tabindex="-1"></a>mod3 <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
+<span id="cb8-244"><a href="#cb8-244" aria-hidden="true" tabindex="-1"></a>  call <span class="sc">~</span> gender <span class="sc">+</span> ethnicity <span class="sc">+</span> jobs,</span>
+<span id="cb8-245"><a href="#cb8-245" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> c_data,</span>
+<span id="cb8-246"><a href="#cb8-246" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> <span class="fu">binomial</span>(<span class="at">link =</span> <span class="st">&quot;logit&quot;</span>))</span>
+<span id="cb8-247"><a href="#cb8-247" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-248"><a href="#cb8-248" aria-hidden="true" tabindex="-1"></a>mod4 <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
+<span id="cb8-249"><a href="#cb8-249" aria-hidden="true" tabindex="-1"></a>  call <span class="sc">~</span> gender <span class="sc">+</span> ethnicity <span class="sc">+</span> jobs <span class="sc">+</span> experience,</span>
+<span id="cb8-250"><a href="#cb8-250" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> c_data,</span>
+<span id="cb8-251"><a href="#cb8-251" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> <span class="fu">binomial</span>(<span class="at">link =</span> <span class="st">&quot;logit&quot;</span>))</span>
+<span id="cb8-252"><a href="#cb8-252" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-253"><a href="#cb8-253" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-254"><a href="#cb8-254" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-255"><a href="#cb8-255" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-256"><a href="#cb8-256" aria-hidden="true" tabindex="-1"></a>in console:</span>
+<span id="cb8-257"><a href="#cb8-257" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-258"><a href="#cb8-258" aria-hidden="true" tabindex="-1"></a><span class="in">``` r</span></span>
+<span id="cb8-259"><a href="#cb8-259" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(mod0)</span>
+<span id="cb8-260"><a href="#cb8-260" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(mod1)</span>
+<span id="cb8-261"><a href="#cb8-261" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(mod2)</span>
+<span id="cb8-262"><a href="#cb8-262" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(mod3)</span>
+<span id="cb8-263"><a href="#cb8-263" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(mod4)</span>
+<span id="cb8-264"><a href="#cb8-264" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-265"><a href="#cb8-265" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(mod4)</span>
+<span id="cb8-266"><a href="#cb8-266" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-267"><a href="#cb8-267" aria-hidden="true" tabindex="-1"></a>next steps for layla -- figure out what the output of these model summaries mean. </span>
+<span id="cb8-268"><a href="#cb8-268" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-269"><a href="#cb8-269" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-270"><a href="#cb8-270" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-271"><a href="#cb8-271" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-272"><a href="#cb8-272" aria-hidden="true" tabindex="-1"></a>ethnicity is the factor indicating ethnicity (i.e., Caucasian-sounding vs. African-American sounding first name). cauc v afam</span>
+<span id="cb8-273"><a href="#cb8-273" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-274"><a href="#cb8-274" aria-hidden="true" tabindex="-1"></a>Bertrand, M. and Mullainathan, S. (2004). Are Emily and Greg More Employable Than Lakisha and Jamal? A Field Experiment on Labor Market Discrimination. American Economic Review, 94, 991–1013.</span>
+<span id="cb8-275"><a href="#cb8-275" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-276"><a href="#cb8-276" aria-hidden="true" tabindex="-1"></a>Are Emily and Greg More Employable Than Lakisha and Jamal? Cross-section data about resume, call-back and employer information for 4,870 fictitious resumes.</span>
+<span id="cb8-277"><a href="#cb8-277" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-278"><a href="#cb8-278" aria-hidden="true" tabindex="-1"></a>Cross-section data about resume, call-back and employer information for 4,870 fictitious resumes sent in response to employment advertisements in Chicago and Boston in 2001, in a randomized controlled experiment conducted by Bertrand and Mullainathan (2004). The resumes contained information concerning the ethnicity of the applicant. Because ethnicity is not typically included on a resume, resumes were differentiated on the basis of so-called “Caucasian sounding names” (such as Emily Walsh or Gregory Baker) and “African American sounding names” (such as Lakisha Washington or Jamal Jones). A large collection of fictitious resumes were created and the pre-supposed ethnicity (based on the sound of the name) was randomly assigned to each resume. These resumes were sent to prospective employers to see which resumes generated a phone call from the prospective employer.</span>
+<span id="cb8-279"><a href="#cb8-279" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-280"><a href="#cb8-280" aria-hidden="true" tabindex="-1"></a>explain that its from the AER package and what that means - see help/packages tab in r add headings</span>
+<span id="cb8-281"><a href="#cb8-281" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-282"><a href="#cb8-282" aria-hidden="true" tabindex="-1"></a>decide which figures to cut, and make the remaining figures pretty, SAVE THEM INTO OBJECTS AND PNGS make sure they are printed in the rendered pages</span>
+<span id="cb8-283"><a href="#cb8-283" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-284"><a href="#cb8-284" aria-hidden="true" tabindex="-1"></a>check that my headings are properly done</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 

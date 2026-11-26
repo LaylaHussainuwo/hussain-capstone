@@ -16,6 +16,8 @@ execute:
   message: false
 ---
 
+# Data Exploration
+
 ```{r, setup}
 #| echo: FALSE
 
@@ -56,31 +58,25 @@ For this analysis, I will focus on six variables:
 | Ethnicity    | Ethnicity of the applicant                          | Predictor |
 | Jobs         | Number of jobs listed on resume                     | Predictor |
 | Experience   | Number of years of work experience listed on resume | Predictor |
-| Wanted       | The type of position wanted by employer             | Predictor |
 
-My research question(s): - How are `gender`, `ethnicity`, `jobs`, `experience`, and `wanted` associated with whether the resumes get `call` backs?
+My research question(s): - How are `gender`, `ethnicity`, `jobs`, and `experience` associated with whether the resumes got `call` backs?
 
-I expect: 
-- Resumes with **Caucasian-sounding names** are more likely to get call backs. 
-- Resumes with **male name** are more likely to get call backs. 
-- Resumes with **more years of work experience** are more likely to get call backs. 
-- Resumes with **more jobs listed on the resume** are not more likely to get call backs.
+I expect: - Resumes with **Caucasian-sounding names** are more likely to get call backs. - Resumes with **male name** are more likely to get call backs. - Resumes with **more years of work experience** are more likely to get call backs. - Resumes with **more jobs listed** are not more likely to get call backs.
 
-```{r data frame preperation}
+```{r data frame prep}
 
 # I am placing the clean data in an data frame object called c_data 
 
 # This data frame contains my variables of interest.
 
 c_data <- data |> 
-    select(gender, ethnicity, jobs, experience, call, wanted)
+    select(gender, ethnicity, jobs, experience, call)
 
 ```
 
-
 ```{r, descriptives}
 
-# Creating a table that summarizes the descriptive stats for the continuous variable
+# Creating a df that summarizes the descriptive stats for the continuous variable
 
 descriptives <- c_data |>
   summarise(
@@ -95,6 +91,8 @@ descriptives <- c_data |>
     names_to = c("variable", ".value"),
     names_sep = "_"
   )
+
+# Turning the df into a nice table
 
 descriptives |>
   mutate(
@@ -122,8 +120,10 @@ descriptives |>
 
 ```{r, counts}
 
+# Creating a table of the counts for my variables of interest. These are independent counts
+
 c_data |>
-  select(gender, ethnicity, wanted) |>
+  select(gender, ethnicity) |>
   pivot_longer(
     everything(),
     names_to = "Variable",
@@ -135,7 +135,6 @@ c_data |>
       Variable,
       gender = "Gender",
       ethnicity = "Ethnicity",
-      wanted = "Job Type"
     ),
     Category = stringr::str_to_title(Category)
   ) |>
@@ -152,7 +151,9 @@ c_data |>
 
 ```
 
-```{r}
+# GET RID OF THIS GRAPH LAYLAAAAA AAAAAAA
+
+```{r call back counts}
 
 callback_counts <- c_data |>
   filter(call == "yes") |>
@@ -179,8 +180,91 @@ ggplot(callback_counts, aes(x = group, y = n)) +
 
 ```
 
+```{r call back rates}
+
+callback_rates <- c_data |>
+  group_by(ethnicity, gender) |>
+  summarise(
+    total = n(),
+    callbacks = sum(call == "yes"),
+    callback_rate = callbacks / total,
+    .groups = "drop"
+  ) |>
+  mutate(
+    group = interaction(ethnicity, gender),
+    group = dplyr::recode(
+      group,
+      cauc.female = "Caucasian Female",
+      cauc.male = "Caucasian Male",
+      afam.female = "African American Female",
+      afam.male = "African American Male"
+    )
+  )
+
+ggplot(callback_rates, aes(x = group, y = callback_rate)) +
+  geom_col() +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = "Callback Rate by Ethnicity and Gender",
+    x = "Demographic Group",
+    y = "Callback Rate"
+  ) +
+  theme_minimal()
+
+```
+
+# Specifying and estimating competing models
+
+I will fit an intercept-only model and four increasingly complex substantive models.
+
+| Model | Formula | Research rationale |
+|:-----------------------|:-----------------------|:-----------------------|
+| mod0: Null | `call ~ 1` | Baseline model |
+| mod1: Gender | `call ~ gender` | Getting a call back varies with gender |
+| mod2: Gender + Ethnicity | `call ~ gender + ethnicity` | Ethnicity explains additional variation |
+| mod3: Gender + Ethnicity + Jobs | `call ~ gender + ethnicity + jobs` | Number of jobs listed explains additional variation |
+| mod4: Gender + Ethnicity + Jobs + Experience | `call ~ gender + ethnicity + jobs + experience` | Years of experience explains additional variation |
+
+```{r model fit}
+
+mod0 <- glmmTMB(call ~ 1,data = c_data,
+  family = binomial(link = "logit"))
+
+mod1 <- glmmTMB(
+  call ~ gender,
+  data = c_data,
+  family = binomial(link = "logit"))
+
+mod2 <- glmmTMB(
+  call ~ gender + ethnicity,
+  data = c_data,
+  family = binomial(link = "logit"))
+
+mod3 <- glmmTMB(
+  call ~ gender + ethnicity + jobs,
+  data = c_data,
+  family = binomial(link = "logit"))
+
+mod4 <- glmmTMB(
+  call ~ gender + ethnicity + jobs + experience,
+  data = c_data,
+  family = binomial(link = "logit"))
 
 
+```
+
+in console:
+
+``` r
+summary(mod0)
+summary(mod1)
+summary(mod2)
+summary(mod3)
+summary(mod4)
+
+confint(mod4)
+```
+next steps for layla -- figure out what the output of these model summaries mean. 
 
 
 
@@ -193,5 +277,8 @@ Are Emily and Greg More Employable Than Lakisha and Jamal? Cross-section data ab
 
 Cross-section data about resume, call-back and employer information for 4,870 fictitious resumes sent in response to employment advertisements in Chicago and Boston in 2001, in a randomized controlled experiment conducted by Bertrand and Mullainathan (2004). The resumes contained information concerning the ethnicity of the applicant. Because ethnicity is not typically included on a resume, resumes were differentiated on the basis of so-called “Caucasian sounding names” (such as Emily Walsh or Gregory Baker) and “African American sounding names” (such as Lakisha Washington or Jamal Jones). A large collection of fictitious resumes were created and the pre-supposed ethnicity (based on the sound of the name) was randomly assigned to each resume. These resumes were sent to prospective employers to see which resumes generated a phone call from the prospective employer.
 
-explain that its from the AER package and what that means - see help/packages tab in r
-add headings 
+explain that its from the AER package and what that means - see help/packages tab in r add headings
+
+decide which figures to cut, and make the remaining figures pretty, SAVE THEM INTO OBJECTS AND PNGS make sure they are printed in the rendered pages
+
+check that my headings are properly done
