@@ -231,7 +231,7 @@ I will fit an intercept-only model and four increasingly complex substantive mod
 | mod4: Ethnicity + Gender + Jobs + Experience | `call ~ ethnicity + gender + jobs + experience` | Years of experience explains additional variation |
 
 
-```{r model fit}
+```{r model specification}
 #| echo: FALSE
 
 # Using glmmTMB I am defining my intercept plus four subsequent models. These are nested models.
@@ -261,6 +261,8 @@ mod4 <- glmmTMB(
 
 # In the console i ran the following to examine the coefficients and AIC and BIC of each model. 
 
+# COMMENT THIS OUT LATER LAYLA
+
 summary(mod0)
 summary(mod1)
 summary(mod2)
@@ -272,7 +274,22 @@ confint(mod4)
 
 ```
 
-# Comparing the Nested Models 
+In your Quarto report, briefly explain how the interpretation of the intercept changes between mod1, mod2, and mod3.
+
+> The interpretation of the intercept changes as additional predictors are included because the intercept represents the predicted log-odds of receiving a call back when all predictors are at their reference categories or equal to zero. In this case, the reference for gender is African American name and female name. 
+>
+> - mod0: The intercept represents the log-odds mean of receiving a call back.
+>
+> - mod1 (Ethnicity): The intercept represents the log-odds of recieving a call back for resumes in the reference ethnicity category (Caucasian).
+>
+> - mod2 (Ethnicity + Gender): The intercept represents the log-odds of recieving a call back for resumes with Caucasian sounding names who are also in the reference gender category (male)
+>
+> - mod3 (Ethnicity + Gender + Jobs): The intercept represents the log-odds of recieving a call back for resumes with Caucasian sounding, male names, who have zero jobs.
+>
+> - mod4 (Ethnicity + Gender + Jobs + Experience): The intercept represents the log-odds of recieving a call back for resumes with Caucasian sounding, male names, who have zero jobs, and zero years of work experience.
+
+
+# Comparing the Nested Models  
 
 ```{r, anova tests}
 #| echo: FALSE
@@ -282,6 +299,12 @@ confint(mod4)
 tests <- anova(mod0, mod1, mod2, mod3, mod4)
 
 tests
+
+#Because only mod1 and mod4 are significant, I also wanted to compare those two directly as a sanity check.
+
+tests_2 <- anova(mod1, mod4)
+
+tests_2
 
 ```
 
@@ -336,7 +359,7 @@ glances <- rbind(
 
 ```{r, combine comparisons}
 
-# Bringing together all the pieces I created above, to prep for the reporducible table. 
+# Bringing together all the pieces I created above, to prep for the reproducible table. 
 
 comparison_table <- cbind(
   Model = mods,
@@ -411,13 +434,53 @@ performance_comparison <- compare_performance(
   mod4,
   rank = TRUE)
 
-# ran the following code in the console
+# I ran the following code in the console
   # performance_comparison
   # plot(performance_comparison)
 
 ```
 
+# Provisional Model Selection
 
+Based on these initial findings, I have selected model 4 (Ethnicity + Gender + Jobs + Experience). Model 4 provides the best fit to the data considering both model fit and complexity. AIC decreases when ethnicity and and experience are added as predictors, but not when gender and jobs are added. The greatest decrease in AIC is shown the comparison between model 3 and model 4, but notably, it is only slightly more than the decrease shown in the comparison between model 0 and model 1. BIC fluctuates as certain predictors are added. When comparing model 0 and 1, and model 3 and 4 the BIC decreased, despite the added complexity. The addition of ethnicity and experience produce statistically significant improvements in model fit, based on the likelihood-ratio tests. 
+
+
+
+4.  Do AIC and BIC support the same conclusions as the likelihood-ratio tests? Why or why not?
+
+    > All of them do.
+
+Explain what the pattern of results suggests about the contribution of each predictor.
+
+> The pattern of results suggests that each predictor contributes to explaining whether passengers survived the Titanic crash. Sex appears to make the largest contribution, substantially improving the model compared to the null model. Adding passenger class further improves the model, suggesting that class provides additional information about survival beyond sex alone. Finally, adding age also improves the model, although its contribution appears smaller than sex and passenger class. Overall, the results suggest that all three predictors contribute unique information about passenger survival, with sex making the largest incremental contribution and age the smallest.
+Write a paragraph addressing the following:
+
+1.  Which model provides the best fit to the data, considering both model fit and complexity?
+
+    > mod3
+
+2.  How do AIC and BIC change as predictors are added?
+
+    > AIC and BIC decrease as more predictors are added.
+
+3.  Which additions of predictors produce statistically significant improvements in model fit, based on the likelihood-ratio tests?
+
+    > All of them (Sex, Pclass, Age)
+
+4.  Do AIC and BIC support the same conclusions as the likelihood-ratio tests? Why or why not?
+
+    > All of them do.
+
+Explain what the pattern of results suggests about the contribution of each predictor.
+
+> The pattern of results suggests that each predictor contributes to explaining whether passengers survived the Titanic crash. Sex appears to make the largest contribution, substantially improving the model compared to the null model. Adding passenger class further improves the model, suggesting that class provides additional information about survival beyond sex alone. Finally, adding age also improves the model, although its contribution appears smaller than sex and passenger class. Overall, the results suggest that all three predictors contribute unique information about passenger survival, with sex making the largest incremental contribution and age the smallest.
+
+
+
+
+if mod4 fails some test, describe, explain if it is, or is not a huge problem. try out mod1 if it also fails then, say yeah heres why that might have happened. can talk about sample size. if all else fails just talk some shit about it being exploratory. 
+
+see lab 4 answer key
 
 
 
@@ -436,3 +499,5 @@ decide which figures to cut, and make the remaining figures pretty, SAVE THEM IN
 check that my headings are properly done
 
 check on my echos
+
+explain the write up why you think a null effect would follow from the hypothesis about jobs
