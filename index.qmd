@@ -61,9 +61,10 @@ For this analysis, I will focus on six variables:
 
 My research question(s): - How are `gender`, `ethnicity`, `jobs`, and `experience` associated with whether the resumes got `call` backs?
 
-I expect: - Resumes with **Caucasian-sounding names** are more likely to get call backs. - Resumes with **male name** are more likely to get call backs. - Resumes with **more years of work experience** are more likely to get call backs. - Resumes with **more jobs listed** are not more likely to get call backs.
+I expect: - Resumes with **Caucasian-sounding names** are more likely to get call backs. - Resumes with **male name** are more likely to get call backs. - Resumes with **more jobs listed** are not more likely to get call backs. - Resumes with **more years of work experience** are more likely to get call backs. 
 
 ```{r data frame prep}
+#| echo: FALSE
 
 # I am placing the clean data in an data frame object called c_data 
 
@@ -75,6 +76,7 @@ c_data <- data |>
 ```
 
 ```{r, descriptives}
+#| echo: FALSE
 
 # Creating a df that summarizes the descriptive stats for the continuous variable
 
@@ -119,6 +121,7 @@ descriptives |>
 ```
 
 ```{r, counts}
+#| echo: FALSE
 
 # Creating a table of the counts for my variables of interest. These are independent counts
 
@@ -182,6 +185,8 @@ ggplot(callback_counts, aes(x = group, y = n)) +
 
 ```{r call back rates}
 
+# add better code commenting here laylaLAYLAAA
+
 callback_rates <- c_data |>
   group_by(ethnicity, gender) |>
   summarise(
@@ -220,42 +225,42 @@ I will fit an intercept-only model and four increasingly complex substantive mod
 | Model | Formula | Research rationale |
 |:-----------------------|:-----------------------|:-----------------------|
 | mod0: Null | `call ~ 1` | Baseline model |
-| mod1: Gender | `call ~ gender` | Getting a call back varies with gender |
-| mod2: Gender + Ethnicity | `call ~ gender + ethnicity` | Ethnicity explains additional variation |
-| mod3: Gender + Ethnicity + Jobs | `call ~ gender + ethnicity + jobs` | Number of jobs listed explains additional variation |
-| mod4: Gender + Ethnicity + Jobs + Experience | `call ~ gender + ethnicity + jobs + experience` | Years of experience explains additional variation |
+| mod1: Ethnicity | `call ~ ethnicity` | Getting a call back varies with ethnicity |
+| mod2: Ethnicity + Gender | `call ~ ethnicity + gender` | Gender explains additional variation |
+| mod3: Ethnicity + Gender + Jobs | `call ~ ethnicity + gender + jobs` | Number of jobs listed explains additional variation |
+| mod4: Ethnicity + Gender + Jobs + Experience | `call ~ ethnicity + gender + jobs + experience` | Years of experience explains additional variation |
+
 
 ```{r model fit}
+#| echo: FALSE
+
+# Using glmmTMB I am defining my intercept plus four subsequent models. These are nested models.
 
 mod0 <- glmmTMB(call ~ 1,data = c_data,
   family = binomial(link = "logit"))
 
 mod1 <- glmmTMB(
-  call ~ gender,
+  call ~ ethnicity,
   data = c_data,
   family = binomial(link = "logit"))
 
 mod2 <- glmmTMB(
-  call ~ gender + ethnicity,
+  call ~ ethnicity + gender,
   data = c_data,
   family = binomial(link = "logit"))
 
 mod3 <- glmmTMB(
-  call ~ gender + ethnicity + jobs,
+  call ~ ethnicity + gender + jobs,
   data = c_data,
   family = binomial(link = "logit"))
 
 mod4 <- glmmTMB(
-  call ~ gender + ethnicity + jobs + experience,
+  call ~ ethnicity + gender + jobs + experience,
   data = c_data,
   family = binomial(link = "logit"))
 
+# In the console i ran the following to examine the coefficients and AIC and BIC of each model. 
 
-```
-
-in console:
-
-``` r
 summary(mod0)
 summary(mod1)
 summary(mod2)
@@ -263,8 +268,155 @@ summary(mod3)
 summary(mod4)
 
 confint(mod4)
+
+
 ```
-next steps for layla -- figure out what the output of these model summaries mean. 
+
+# Comparing the Nested Models 
+
+```{r, anova tests}
+#| echo: FALSE
+
+# I am comparing all five models in a single `anova()` call.
+
+tests <- anova(mod0, mod1, mod2, mod3, mod4)
+
+tests
+
+```
+
+
+```{r, prepare tests}
+#| echo: FALSE
+
+# Preparing for the model fit tests. 
+
+tests <- tests |>
+  select(Chisq, `Chi Df`, `Pr(>Chisq)`) |>
+  rename(
+    Nested.df = `Chi Df`,
+    Nested.Chisq.stat = Chisq,
+    Nested.p.value = `Pr(>Chisq)`)
+
+```
+
+
+```{r, extract model metrics}
+
+# Using the `glance()` function to create  a one-row data frame containing all of the model-level statistics.
+
+glance0 <- broom.mixed::glance(mod0)
+glance1 <- broom.mixed::glance(mod1)
+glance2 <- broom.mixed::glance(mod2)
+glance3 <- broom.mixed::glance(mod3)
+glance4 <- broom.mixed::glance(mod4)
+
+```
+
+```{r, combine model metrics}
+
+# A list with the names of the models. 
+
+mods <- c(
+  "mod0: Null",
+  "mod1: Ethnicity",
+  "mod2: + Gender",
+  "mod3: + Jobs",
+  "mod4: + Experience")
+
+# Binding all of the one row data frames together. 
+glances <- rbind(
+  glance0,
+  glance1,
+  glance2,
+  glance3,
+  glance4)
+
+```
+
+```{r, combine comparisons}
+
+# Bringing together all the pieces I created above, to prep for the reporducible table. 
+
+comparison_table <- cbind(
+  Model = mods,
+  glances,
+  tests)
+
+```
+
+```{r, model comparison table}
+
+# Creating the comparison table and defining how it will present the info. 
+
+comparison_table |>
+  select(
+    Model,
+    AIC,
+    BIC,
+    logLik,
+    deviance,
+    df.residual,
+    Nested.df,
+    Nested.Chisq.stat,
+    Nested.p.value
+  ) |>
+  gt() |>
+  cols_label(
+    Model = "Model",
+    AIC = "AIC",
+    BIC = "BIC",
+    logLik = "Log-likelihood",
+    deviance = "Deviance",
+    df.residual = "Residual.df",
+    Nested.df = "Nested df",
+    Nested.Chisq.stat = "Nested χ²",
+    Nested.p.value = "Nested p"
+  ) |>
+  fmt_number(
+    columns = c(
+      AIC,
+      BIC,
+      logLik,
+      deviance,
+      Nested.Chisq.stat
+    ),
+    decimals = 3
+  ) |>
+  fmt(
+    columns = Nested.p.value,
+    fns = function(x) {
+      ifelse(
+        is.na(x),
+        "—",
+        ifelse(x < .001, "< .001", sprintf("%.3f", x))
+      )
+    }
+  ) |>
+  sub_missing(
+    columns = c(Nested.df, Nested.Chisq.stat),
+    missing_text = "—"
+  )
+
+```
+
+```{r, performance}
+#| echo: FALSE
+
+performance_comparison <- compare_performance(
+  mod0,
+  mod1,
+  mod2,
+  mod3,
+  mod4,
+  rank = TRUE)
+
+# ran the following code in the console
+  # performance_comparison
+  # plot(performance_comparison)
+
+```
+
 
 
 
@@ -282,3 +434,5 @@ explain that its from the AER package and what that means - see help/packages ta
 decide which figures to cut, and make the remaining figures pretty, SAVE THEM INTO OBJECTS AND PNGS make sure they are printed in the rendered pages
 
 check that my headings are properly done
+
+check on my echos
