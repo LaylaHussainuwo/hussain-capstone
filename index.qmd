@@ -442,46 +442,109 @@ performance_comparison <- compare_performance(
 
 # Provisional Model Selection
 
-Based on these initial findings, I have selected model 4 (Ethnicity + Gender + Jobs + Experience). Model 4 provides the best fit to the data considering both model fit and complexity. AIC decreases when ethnicity and and experience are added as predictors, but not when gender and jobs are added. The greatest decrease in AIC is shown the comparison between model 3 and model 4, but notably, it is only slightly more than the decrease shown in the comparison between model 0 and model 1. BIC fluctuates as certain predictors are added. When comparing model 0 and 1, and model 3 and 4 the BIC decreased, despite the added complexity. The addition of ethnicity and experience produce statistically significant improvements in model fit, based on the likelihood-ratio tests. 
+Based on these initial findings, I have selected model 4 (Ethnicity + Gender + Jobs + Experience). Model 4 provides the best fit to the data considering both model fit and complexity. AIC decreases when ethnicity and and experience are added as predictors, but not when gender and jobs are added. The greatest decrease in AIC is shown the comparison between model 3 and model 4, but notably, it is only slightly more than the decrease shown in the comparison between model 0 and model 1. BIC fluctuates as certain predictors are added. When comparing model 0 and 1, as well as model 3 and 4 the BIC decreased, despite the added complexity. The addition of ethnicity and experience produce statistically significant improvements in model fit, based on the likelihood-ratio tests. The AIC and BIC support the same conclusions as the likelihood-ratio tests. 
+
+The pattern of results suggests that ethnicity and experience contribute to explaining whether resumes receive callbacks, whereas gender and number of jobs provide little additional information. Adding ethnicity substantially improves the model compared to the null model, indicating that ethnicity is associated with callback outcomes. Adding gender does not significantly improve the model beyond ethnicity alone, and adding number of jobs likewise does not significantly improve the model. Finally, adding experience improves the model beyond the previous model, suggesting that experience provides additional information about callback outcomes beyond ethnicity, gender, and number of jobs. Overall, the results suggest that ethnicity and experience make the largest incremental contributions to explaining callback outcomes, while gender and number of jobs do not appear to improve model fit.
+
+```{r, select model}
+
+selected_row <- comparison_table |>
+  filter(Nested.p.value < .05) |>
+  slice_tail(n = 1)
+
+#creating an object with our selected model's name for dynamic reporting
+selected_name <- selected_row$Model
+
+#case matching for dynamic reporting
+selected_model <- switch(
+  selected_name,
+  "mod0: Null" = mod0,
+  "mod1: Ethnicity" = mod1,
+  "mod2: + Gender" = mod2,
+  "mod3: + Jobs" = mod3,
+  "mod4: + Experience" = mod4)
+
+```
 
 
+The provisionally selected model is **`r selected_name`**.
 
-4.  Do AIC and BIC support the same conclusions as the likelihood-ratio tests? Why or why not?
+Its performance is:
 
-    > All of them do.
+- AIC = **`r round(AIC(selected_model), 3)`**
+- BIC = **`r round(BIC(selected_model), 3)`**
 
-Explain what the pattern of results suggests about the contribution of each predictor.
+# Model Assumption Tests
 
-> The pattern of results suggests that each predictor contributes to explaining whether passengers survived the Titanic crash. Sex appears to make the largest contribution, substantially improving the model compared to the null model. Adding passenger class further improves the model, suggesting that class provides additional information about survival beyond sex alone. Finally, adding age also improves the model, although its contribution appears smaller than sex and passenger class. Overall, the results suggest that all three predictors contribute unique information about passenger survival, with sex making the largest incremental contribution and age the smallest.
-Write a paragraph addressing the following:
+## Linearity on the logit scale
 
-1.  Which model provides the best fit to the data, considering both model fit and complexity?
+```{r}
+#| label: dharma-sim
+#| echo: true
 
-    > mod3
+set.seed(999)
 
-2.  How do AIC and BIC change as predictors are added?
+# Seed is set to 999
 
-    > AIC and BIC decrease as more predictors are added.
+res_mod4 <- simulateResiduals(mod4, n = 500, plot = FALSE)
 
-3.  Which additions of predictors produce statistically significant improvements in model fit, based on the likelihood-ratio tests?
+```
 
-    > All of them (Sex, Pclass, Age)
+```{r}
+#| label: dharma-plot
+#| fig-height: 5.6
+#| echo: false
 
-4.  Do AIC and BIC support the same conclusions as the likelihood-ratio tests? Why or why not?
+plot(res_mod4)
 
-    > All of them do.
+```
+p = .226 > .05, there is no statistically significant evidence that the residuals deviate from the expected distribution.
 
-Explain what the pattern of results suggests about the contribution of each predictor.
+P-value of .984 provides no evidence of over dispersion.
 
-> The pattern of results suggests that each predictor contributes to explaining whether passengers survived the Titanic crash. Sex appears to make the largest contribution, substantially improving the model compared to the null model. Adding passenger class further improves the model, suggesting that class provides additional information about survival beyond sex alone. Finally, adding age also improves the model, although its contribution appears smaller than sex and passenger class. Overall, the results suggest that all three predictors contribute unique information about passenger survival, with sex making the largest incremental contribution and age the smallest.
+Outlier test: p = 0.30422 Deviation n.s. Non significant.no concerns here. there is no evidence from this test of an unusual number of extreme residuals/outliers.
+
+Residuals - Approximately flat. No obvious systematic residual pattern
+
+## Collinearity
+
+```{r}
+#| label: vif
+#| echo: false
+
+check_collinearity(mod4)
+
+```
+
+```{r}
+#| label: vif-plot
+#| fig-height: 4.6
+#| echo: false
+
+plot(check_collinearity(mod4))
+
+```
+
+Are predictors so strongly related that their unique contributions may be difficult to estimate precisely? 
+
+NOO. There is no evidence that the predictors are too strongly related. Based on this finding, I am confident that the estimated associations for ethnicity, gender, jobs, and experience are not driven by substantial overlap among the predictors.
+
+## Influential observations
+
+```{r}
+#| label: outliers
+
+testOutliers(res_mod4)
+
+```
+
+- **Influential observations:** Are there observations that may disproportionately influence the fitted model?
 
 
+  LAYLA - DOUBLE CHECK C COMPLETE SEPERATION. ANY ISSUES HERE? 
 
 
 if mod4 fails some test, describe, explain if it is, or is not a huge problem. try out mod1 if it also fails then, say yeah heres why that might have happened. can talk about sample size. if all else fails just talk some shit about it being exploratory. 
-
-see lab 4 answer key
-
 
 
 ethnicity is the factor indicating ethnicity (i.e., Caucasian-sounding vs. African-American sounding first name). cauc v afam
