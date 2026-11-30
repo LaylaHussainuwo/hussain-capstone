@@ -154,34 +154,6 @@ c_data |>
 
 ```
 
-# GET RID OF THIS GRAPH LAYLAAAAA AAAAAAA
-
-```{r call back counts}
-
-callback_counts <- c_data |>
-  filter(call == "yes") |>
-  count(ethnicity, gender) |>
-  mutate(
-    group = interaction(ethnicity, gender),
-    group = dplyr::recode(
-      group,
-      cauc.female = "Caucasian Female",
-      cauc.male = "Caucasian Male",
-      afam.female = "African American Female",
-      afam.male = "African American Male"
-    )
-  )
-
-ggplot(callback_counts, aes(x = group, y = n)) +
-  geom_col() +
-  labs(
-    title = "Number of Callbacks by Ethnicity and Gender",
-    x = "Demographic Group",
-    y = "Number of Callbacks"
-  ) +
-  theme_minimal()
-
-```
 
 ```{r call back rates}
 
@@ -527,7 +499,10 @@ plot(check_collinearity(mod4))
 
 Are predictors so strongly related that their unique contributions may be difficult to estimate precisely? 
 
-NOO. There is no evidence that the predictors are too strongly related. Based on this finding, I am confident that the estimated associations for ethnicity, gender, jobs, and experience are not driven by substantial overlap among the predictors.
+NO. There is no evidence that the predictors are too strongly related. Based on this finding, I am confident that the estimated associations for ethnicity, gender, jobs, and experience are not driven by substantial overlap among the predictors.
+
+- **Complete separation:** 
+The model showed no evidence of estimation problems. There is no evidence that any of the predictors perfectly predict the outcome variable (number of call backs). The coefficient estimates and standard errors were not unusually large. The model also produced no convergence warnings. Additionally, none of the fitted probabilities were extremely close to 0 or 1, with no observations having predicted probabilities below .001 or above .999. These results provide no indication of problems with separation or unstable model estimation.
 
 ## Influential observations
 
@@ -540,11 +515,275 @@ testOutliers(res_mod4)
 
 - **Influential observations:** Are there observations that may disproportionately influence the fitted model?
 
+The DHARMa outlier test did not indicate an unusually high frequency of outliers (24 observed; p = .304), suggesting no evidence of problematic outliers in the model. These findings are consistent with the initial DHARMa residuals plot. 
 
-  LAYLA - DOUBLE CHECK C COMPLETE SEPERATION. ANY ISSUES HERE? 
+## Events per predictor
+
+```{r}
+#| label: epv
+#| echo: false
+
+n_event <- sum(c_data$call == "yes")
+n_nonevent <- sum(c_data$call == "no")
+n_coef <- length(fixef(mod4)$cond)
+
+epv <- n_event / n_coef
+epv
+
+```
+
+Here we have `r n_event` instances of a call back and `r n_nonevent` instances of no call back, with `r n_coef` coefficients in `mod4`.
+
+# Findings: Model Assumption Tests
+
+LAYLA SUMMARIZE THE FINDINGS PRETTY LIKE, HERE. Avoid treating binary logistic regression assumptions as a mechanical checklist. Explain what the diagnostic results imply for the interpretation of your findings.
+
+All of the assumptions tested here appear reasonably satisfied. There do not appear to be any potential problems. Overall, the outcomes from these test increase my confidence in model 4 as an appropriate choice. 
+
+# Final Model Selection
+## Summary of findings 
+
+Identify the model you believe provides the most defensible representation of the relationship between the workplace attitude variables and overall ratings.
+
+Your decision should consider:
+- Nested-model χ²-tests.
+- AIC
+- BIC
+- Model complexity.
+- Diagnostic findings.
+- Substantive interpretability.
 
 
-if mod4 fails some test, describe, explain if it is, or is not a huge problem. try out mod1 if it also fails then, say yeah heres why that might have happened. can talk about sample size. if all else fails just talk some shit about it being exploratory. 
+```{r, select final model}
+
+selected_row <- comparison_table |>
+  filter(Nested.p.value < .05) |>
+  slice_tail(n = 1)
+
+#creating an object with our selected model's name for dynamic reporting
+selected_name <- selected_row$Model
+
+#case matching for dynamic reporting
+selected_model <- switch(
+  selected_name,
+  "mod0: Null" = mod0,
+  "mod1: Ethnicity" = mod1,
+  "mod2: + Gender" = mod2,
+  "mod3: + Jobs" = mod3,
+  "mod4: + Experience" = mod4)
+
+```
+
+```{r}
+#| label: extract-coefficients
+
+coefficient_results <- broom.mixed::tidy(
+  selected_model,
+  effects = "fixed",
+  component = "cond",
+  conf.int = TRUE,
+  conf.level = 0.95
+)
+```
+
+```{r, coefficent table}
+
+coefficient_results |>
+  select(
+    term,
+    estimate,
+    std.error,
+    conf.low,
+    conf.high,
+    p.value
+  ) |>
+  gt() |>
+  cols_label(
+    term = "Predictor",
+    estimate = "Estimate",
+    std.error = "SE",
+    conf.low = "95% CI lower",
+    conf.high = "95% CI upper",
+    p.value = "p"
+  ) |>
+  fmt_number(
+    columns = c(
+      estimate,
+      std.error,
+      conf.low,
+      conf.high
+    ),
+    decimals = 3
+  ) |>
+  fmt(
+    columns = p.value,
+    fns = function(x) {
+      ifelse(
+        x < .001,
+        "< .001",
+        sprintf("%.3f", x)
+      )
+    }
+  )
+
+```
+
+``` {r}
+
+selected_row |>
+  select(
+    Model,
+    AIC,
+    BIC,
+    logLik,
+    deviance,
+    df.residual,
+    Nested.df,
+    Nested.Chisq.stat,
+    Nested.p.value
+  ) |>
+  gt() |>
+  cols_label(
+    Model = "Model",
+    AIC = "AIC",
+    BIC = "BIC",
+    logLik = "Log-likelihood",
+    deviance = "Deviance",
+    df.residual = "Residual.df",
+    Nested.df = "Nested df",
+    Nested.Chisq.stat = "Nested χ²",
+    Nested.p.value = "Nested p"
+  ) |>
+  fmt_number(
+    columns = c(
+      AIC,
+      BIC,
+      logLik,
+      deviance,
+      Nested.Chisq.stat
+    ),
+    decimals = 3
+  ) |>
+  fmt(
+    columns = Nested.p.value,
+    fns = function(x) {
+      ifelse(
+        is.na(x),
+        "—",
+        ifelse(x < .001, "< .001", sprintf("%.3f", x))
+      )
+    }
+  )
+
+```
+
+```{r, fixed f}
+fixef(mod4)
+
+```
+
+For model 4, the coefficients represent changes in the log-odds of receiving a call back, holding the other predictors constant.
+
+The coefficient for `ethnicityafam` represents the **log-odds difference** between African American and Caucasian-sounding names, holding gender, number of jobs, and years of experience constant. Recall that Caucasian-sounding names are the reference group. Therefore, the log-odds of receiving a callback decrease by `r round(abs(fixef(mod4)$cond[["ethnicityafam"]]), 2)` when names sound African American compared to when they sound Caucasian, holding the other predictors constant.
+
+The coefficient for `genderfemale` represents the **log-odds difference** between female and male names, holding ethnicity, number of jobs, and years of experience constant. Recall that male names are the reference group. Therefore, the log-odds of receiving a callback increase by `r round(fixef(mod4)$cond[["genderfemale"]], 2)` when names are female compared to when they are male, holding the other predictors constant.
+
+For a one-point increase in number of jobs, holding ethnicity, gender, and years of experience constant, the **log-odds** of receiving a callback decrease by `r round(abs(fixef(mod4)$cond[["jobs"]]), 2)`.
+
+For a one-point increase in years of experience, holding ethnicity, gender, and number of jobs constant, the **log-odds** of receiving a callback increase by `r round(fixef(mod4)$cond[["experience"]], 2)`.
+
+
+```{r, orexp}
+exp(fixef(mod4)$cond)
+```
+
+```{r, or ci}
+or_ci <- exp(confint(mod4, parm = "beta_"))
+or_ci
+```
+
+### Interpreting Ethnicity 
+
+Holding gender, number of jobs, and years of experience constant, African American sounding names have `r round(exp(fixef(mod4)$cond[["ethnicityafam"]]), 2)` times the odds of receiving a call back compared to Caucasian sounding name, 95% CI \[`r round(or_ci["ethnicityafam", 1], 2)`, `r round(or_ci["ethnicityafam", 2], 2)`\].
+
+This corresponds to approximately `r round((1 - exp(fixef(mod4)$cond[["ethnicityafam"]])) * 100, 1)`% lower odds of receiving a callback for African American-sounding names compared to Caucasian-sounding names, holding the other predictors constant.
+
+### Interpreting Gender 
+
+Holding ethnicity, number of jobs, and years of experience constant, female names have `r round(exp(fixef(mod4)$cond[["genderfemale"]]), 2)` times the odds of receiving a call back compared to male name, 95% CI \[`r round(or_ci["genderfemale", 1], 2)`, `r round(or_ci["genderfemale", 2], 2)`\].
+
+This corresponds to approximately `r round((exp(fixef(mod4)$cond[["genderfemale"]]) - 1) * 100, 1)`% higher odds of receiving a callback for female names compared to male names, holding the other predictors constant. However this finding was not signifcant. 
+
+### Interpreting Number of Jobs
+
+Holding ethnicity, gender, and years of experience constant, a one-point increase in number of jobs is associated with `r round(exp(fixef(mod4)$cond[["jobs"]]), 2)` times the odds of receiving a call back, 95% CI \[`r round(or_ci["jobs", 1], 2)`, `r round(or_ci["jobs", 2], 2)`\].
+
+This corresponds to approximately `r round((1 - exp(fixef(mod4)$cond[["jobs"]])) * 100, 1)`% lower odds of receiving a callback for each additional job listed on a resume, holding the other predictors constant. However this finding was not signifcant. 
+
+### Interpreting Years of Experience
+
+Holding ethnicity, gender, and number of jobs constant, a one-point increase in years of experience is associated with `r round(exp(fixef(mod4)$cond[["experience"]]), 2)` times the odds of receiving a call back, 95% CI \[`r round(or_ci["experience", 1], 2)`, `r round(or_ci["experience", 2], 2)`\].
+
+This corresponds to approximately `r round((exp(fixef(mod4)$cond[["experience"]]) - 1) * 100, 1)`% higher odds of receiving a callback for each additional year of work experience, holding the other predictors constant.
+
+
+# Visualizing results as predicted probabilities
+
+```{r}
+#| fig-height: 2.8
+#| label: predicted-experience
+
+pred_exp <- ggpredict(mod4, terms = "experience [all]")
+
+ggplot(pred_exp, aes(x = x, y = predicted)) +
+  geom_ribbon(
+    aes(ymin = conf.low, ymax = conf.high),
+    alpha = 0.18
+  ) +
+  geom_line(linewidth = 1.2) +
+  scale_y_continuous(
+    limits = c(0, NA),
+    labels = scales::percent_format(accuracy = 1)
+  ) +
+  labs(
+    title = "Predicted Callback Probability by Work Experience",
+    x = "Years of Work Experience",
+    y = "Predicted Probability of Receiving a Callback"
+  ) +
+  theme_classic()
+
+```
+Figure ???. Predicted probability of receiving a callback as a function of years of work experience, estimated from Model 4. Predictions account for ethnicity, gender, and number of jobs. Shaded regions represent 95% confidence intervals.
+
+```{r}
+#| fig-height: 2.8
+#| label: predicted-ethnicity
+
+pred_eth <- ggpredict(mod4, terms = "ethnicity")
+
+ggplot(pred_eth, aes(x = x, y = predicted)) +
+  geom_point(size = 3) +
+  geom_errorbar(
+    aes(ymin = conf.low, ymax = conf.high),
+    width = 0.15,
+    linewidth = 0.8
+  ) +
+  scale_y_continuous(
+    limits = c(0, NA),
+    labels = scales::percent_format(accuracy = 1)
+  ) +
+  labs(
+    title = "Predicted Callback Probability by Ethnicity",
+    x = "Ethnicity",
+    y = "Predicted Probability of Receiving a Callback"
+  ) +
+  theme_classic()
+
+```
+Figure ????. Predicted probability of receiving a callback by ethnicity, estimated from Model 4. Predictions account for gender, number of jobs, and years of experience. Error bars represent 95% confidence intervals.
+
+
+
 
 
 ethnicity is the factor indicating ethnicity (i.e., Caucasian-sounding vs. African-American sounding first name). cauc v afam
@@ -560,6 +799,8 @@ explain that its from the AER package and what that means - see help/packages ta
 decide which figures to cut, and make the remaining figures pretty, SAVE THEM INTO OBJECTS AND PNGS make sure they are printed in the rendered pages
 
 check that my headings are properly done
+
+check on commenting
 
 check on my echos
 
