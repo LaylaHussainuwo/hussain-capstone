@@ -1,6 +1,6 @@
 ---
-title: "Capstone Assignment"
-subtitle: "Resume Data"
+title: "Capstone Project"
+subtitle: "How Resume Information and Name Assumptions Relate to Job Interview Callbacks"
 author: "Layla Hussain"
 format:
   html:
@@ -15,8 +15,6 @@ execute:
   warning: false
   message: false
 ---
-
-# Data Exploration
 
 ```{r, setup}
 #| echo: FALSE
@@ -33,7 +31,7 @@ library(gt)
 library(readr)
 library(DHARMa)
 library(ggeffects)
-# This is where I got my data set from
+# This is where the data set was sourced from
 library(AER)
 
 data("ResumeNames")
@@ -46,9 +44,19 @@ data <- (ResumeNames)
 
 ```
 
-This dataset contains data on **4870 resumes**. The binary outcome variable is `call`: whether the resume received a call back from the hiring employer or not. Several other variables summarize characteristics of the resumes that could influence whether they got the call back.
+# Introduction
 
-For this analysis, I will focus on six variables:
+It is well documented that racial minorities face unique barriers to employment. Black Americans, in particular, have historically experienced disadvantages in the labour market (Bayer et al., 2025; Bertrand & Mullainathan, 2004). These barriers can emerge at several stages of the employment process, and can even occur before a candidate shows up for an interview. During the initial screening of job applications and resumes, employers may make assumptions about an applicant's race or ethnicity based on the name listed on their resume. Research suggests that hiring decisions can be influenced by racial stereotypes and assumptions, even when information about applicants' individual qualifications is readily available (Pager & Karafin, 2009; Bertrand & Mullainathan, 2004). Given that resumes contain information beyond an applicant's name, it can be difficult to parse exactly how influential a name is to hiring decisions and how much of the decision is influenced by thing like work history, number of previous jobs, and years of experience. Although perceived ethnicity may influence employers' evaluations, it is important to consider whether these differences persist when accounting for the other information available on a resume.
+
+To investigate the relationship between perceived ethnicity and resume screening, the present study examines data from Bertrand and Mullainathan's (2004) field experiment on labour market discrimination. In 2001, the researchers submitted 4,870 fictitious resumes in response to employment advertisements in Chicago and Boston. Half of the resumes featured Caucasian-sounding names (e.g., Emily Walsh and Gregory Baker), while the other half featured African American-sounding names (e.g., Lakisha Washington and Jamal Jones). The researchers subsequently recorded whether each resume received a callback for an interview, along with information about the employers and characteristics of the submitted resumes. This dataset provides an opportunity to examine whether perceived ethnicity is associated with callback decisions while accounting for other characteristics of applicants' resumes. Specifically, this study investigates gender, number of jobs listed, and years of work experience in addition to ethnicity. These particular variables were selected because they are among some of the most apparent pieces of information that can be gleaned from an applicants name and resume.
+
+The guiding research question for this analysis was: Are ethnicity, gender, number of jobs listed, and years of work experience associated with the likelihood of receiving a callback? I hypothesized that resumes with Caucasian-sounding names and male names would be more likely to receive callbacks than those with African American-sounding names and female names. These hypotheses were developed based on preexisting evidence that racial and gender-based discrimination can influence hiring decisions (Bertrand & Mullainathan, 2004; Chavez, et al., 2022). Additionally, I hypothesized that the number of jobs listed would not be positively associated with callback likelihood, whereas greater work experience would be associated with a higher likelihood of receiving a callback. I hypothesized that the number of jobs listed would not be positively associated with callback likelihood because a candidate having listed more positions does not necessarily imply that they are well qualified, and in fact may suggest that they struggle to maintain employment long term. Together, these hypotheses provide a basis for examining whether demographic characteristics remain associated with early hiring decisions after accounting for the qualifications and work history communicated on a resume.
+
+# Methods
+
+The “Resume Names” data set used for this analysis is housed within the Applied Econometrics with R (AER) package (Kleiber, & Zeileis, 2008). This data set contains observations from 4,870 fictitious resumes on 27 variables. The binary outcome variable is “call” and denotes whether the resume received a call back from the hiring employer or not. The other variables summarize the characteristics of the resumes that could influence whether they got a call back or not. The analysis focused on four predictors: ethnicity, gender, number of jobs listed on the resume, and years of work experience. Ethnicity and gender were categorical variables, while number of jobs and years of experience were continuous variables. Ethnicity distinguished between Caucasian and African American-sounding names, and gender distinguished between male and female sounding names.
+
+Below is a summary of the variables included in this analysis:
 
 |              |                                                     |           |
 |------------------------|------------------------|------------------------|
@@ -59,9 +67,10 @@ For this analysis, I will focus on six variables:
 | Jobs         | Number of jobs listed on resume                     | Predictor |
 | Experience   | Number of years of work experience listed on resume | Predictor |
 
-My research question(s): - How are `gender`, `ethnicity`, `jobs`, and `experience` associated with whether the resumes got `call` backs?
 
-I expect: - Resumes with **Caucasian-sounding names** are more likely to get call backs. - Resumes with **male name** are more likely to get call backs. - Resumes with **more jobs listed** are not more likely to get call backs. - Resumes with **more years of work experience** are more likely to get call backs. 
+## Data Preparation and Descriptive Analyses
+
+I prepared for my analysis by creating a subset of the original data set containing the outcome variable and four predictors of interest. There were no missing data in this subset. Descriptive statistics were calculated for the continuous variables, including their means, standard deviations, minimums, and maximums. Frequency counts were calculated for the categorical predictors. 
 
 ```{r data frame prep}
 #| echo: FALSE
@@ -154,45 +163,66 @@ c_data |>
 
 ```
 
-
 ```{r call back rates}
+#| echo: FALSE
 
-# add better code commenting here laylaLAYLAAA
 
-callback_rates <- c_data |>
-  group_by(ethnicity, gender) |>
-  summarise(
-    total = n(),
-    callbacks = sum(call == "yes"),
-    callback_rate = callbacks / total,
-    .groups = "drop"
-  ) |>
-  mutate(
-    group = interaction(ethnicity, gender),
-    group = dplyr::recode(
-      group,
-      cauc.female = "Caucasian Female",
-      cauc.male = "Caucasian Male",
-      afam.female = "African American Female",
-      afam.male = "African American Male"
-    )
-  )
+# NOTE FOR READER: I ultimately chose not to include this plot since it did not feel important, but I did use it as part of my inital data exploraiton. 
 
-ggplot(callback_rates, aes(x = group, y = callback_rate)) +
-  geom_col() +
-  scale_y_continuous(labels = scales::percent) +
-  labs(
-    title = "Callback Rate by Ethnicity and Gender",
-    x = "Demographic Group",
-    y = "Callback Rate"
-  ) +
-  theme_minimal()
+
+# Mutating and grouping the data to prep for my plot of the ethnicity-by-gender call backs. 
+
+# callback_rates <- c_data |>
+#   group_by(ethnicity, gender) |>
+#   summarise(
+#     total = n(),
+#     callbacks = sum(call == "yes"),
+#     callback_rate = callbacks / total,
+#     .groups = "drop"
+#   ) |>
+#   mutate(
+#     group = interaction(ethnicity, gender),
+#     group = dplyr::recode(
+#       group,
+#       cauc.female = "Caucasian Female",
+#       cauc.male = "Caucasian Male",
+#       afam.female = "African American Female",
+#       afam.male = "African American Male"
+#     )
+#   )
+# 
+# # Creating the plot
+# 
+# ggplot(callback_rates, aes(x = group, y = callback_rate)) +
+#   geom_col(fill = "deepskyblue",
+#     width = 0.7
+#   ) +
+#   scale_y_continuous(labels = scales::percent_format(accuracy = 1),
+#     limits = c(0, NA),
+#     expand = expansion(mult = c(0, 0.02))
+#   ) +
+#   labs(
+#     title = "Callback Rate by Ethnicity and Gender",
+#     x = "Demographic Group",
+#     y = "Callback Rate"
+#   ) +
+#   theme_classic(base_size = 12) +
+#   theme(
+#     axis.title = element_text(size = 12),
+#     axis.text = element_text(size = 11),
+#     axis.text.x = element_text(angle = 0, hjust = 0.5),
+#     axis.line = element_line(linewidth = 0.5),
+#     axis.ticks = element_line(linewidth = 0.5)
+#   )
 
 ```
 
-# Specifying and estimating competing models
+## Statistical Analysis
 
-I will fit an intercept-only model and four increasingly complex substantive models.
+## Model Specification and Estimation
+
+A series of five nested binary logistic regression models were estimated to examine the associations between the predictors and the likelihood of receiving a callback. The first model was an intercept-only baseline model. Ethnicity was added in the second model, followed  by gender, number of jobs, and years of experience. This approach allowed the contribution of each predictor to be assessed while accounting for (holding constant) the predictors already included in the model. A visual summary of this approach is below. 
+
 
 | Model | Formula | Research rationale |
 |:-----------------------|:-----------------------|:-----------------------|
@@ -201,7 +231,6 @@ I will fit an intercept-only model and four increasingly complex substantive mod
 | mod2: Ethnicity + Gender | `call ~ ethnicity + gender` | Gender explains additional variation |
 | mod3: Ethnicity + Gender + Jobs | `call ~ ethnicity + gender + jobs` | Number of jobs listed explains additional variation |
 | mod4: Ethnicity + Gender + Jobs + Experience | `call ~ ethnicity + gender + jobs + experience` | Years of experience explains additional variation |
-
 
 ```{r model specification}
 #| echo: FALSE
@@ -233,22 +262,19 @@ mod4 <- glmmTMB(
 
 # In the console i ran the following to examine the coefficients and AIC and BIC of each model. 
 
-# COMMENT THIS OUT LATER LAYLA
+# summary(mod0)
+# summary(mod1)
+# summary(mod2)
+# summary(mod3)
+# summary(mod4)
 
-summary(mod0)
-summary(mod1)
-summary(mod2)
-summary(mod3)
-summary(mod4)
-
-confint(mod4)
+# confint(mod4)
 
 
 ```
 
-In your Quarto report, briefly explain how the interpretation of the intercept changes between mod1, mod2, and mod3.
 
-> The interpretation of the intercept changes as additional predictors are included because the intercept represents the predicted log-odds of receiving a call back when all predictors are at their reference categories or equal to zero. In this case, the reference for gender is African American name and female name. 
+>The intercept for each model represented the predicted log-odds of receiving a call back when all predictors were at their reference categories or equal to zero. Below is a description of what the intercept represented for each model.
 >
 > - mod0: The intercept represents the log-odds mean of receiving a call back.
 >
@@ -260,8 +286,9 @@ In your Quarto report, briefly explain how the interpretation of the intercept c
 >
 > - mod4 (Ethnicity + Gender + Jobs + Experience): The intercept represents the log-odds of recieving a call back for resumes with Caucasian sounding, male names, who have zero jobs, and zero years of work experience.
 
+## Comparing the Nested Models
 
-# Comparing the Nested Models  
+I used the anova function to compare the performance of the nested models. Then, I prepared the models for the fit tests. I also used the compare_performance function to get more fit metrics and to help me select my provisional model. Finally, I created a table summarizing my findings. 
 
 ```{r, anova tests}
 #| echo: FALSE
@@ -270,16 +297,15 @@ In your Quarto report, briefly explain how the interpretation of the intercept c
 
 tests <- anova(mod0, mod1, mod2, mod3, mod4)
 
-tests
+#tests
 
 #Because only mod1 and mod4 are significant, I also wanted to compare those two directly as a sanity check.
 
 tests_2 <- anova(mod1, mod4)
 
-tests_2
+#tests_2
 
 ```
-
 
 ```{r, prepare tests}
 #| echo: FALSE
@@ -295,8 +321,8 @@ tests <- tests |>
 
 ```
 
-
 ```{r, extract model metrics}
+#| echo: FALSE
 
 # Using the `glance()` function to create  a one-row data frame containing all of the model-level statistics.
 
@@ -309,6 +335,7 @@ glance4 <- broom.mixed::glance(mod4)
 ```
 
 ```{r, combine model metrics}
+#| echo: FALSE
 
 # A list with the names of the models. 
 
@@ -330,6 +357,7 @@ glances <- rbind(
 ```
 
 ```{r, combine comparisons}
+#| echo: FALSE
 
 # Bringing together all the pieces I created above, to prep for the reproducible table. 
 
@@ -341,7 +369,7 @@ comparison_table <- cbind(
 ```
 
 ```{r, model comparison table}
-
+#| echo: FALSE
 # Creating the comparison table and defining how it will present the info. 
 
 comparison_table |>
@@ -412,13 +440,10 @@ performance_comparison <- compare_performance(
 
 ```
 
-# Provisional Model Selection
-
-Based on these initial findings, I have selected model 4 (Ethnicity + Gender + Jobs + Experience). Model 4 provides the best fit to the data considering both model fit and complexity. AIC decreases when ethnicity and and experience are added as predictors, but not when gender and jobs are added. The greatest decrease in AIC is shown the comparison between model 3 and model 4, but notably, it is only slightly more than the decrease shown in the comparison between model 0 and model 1. BIC fluctuates as certain predictors are added. When comparing model 0 and 1, as well as model 3 and 4 the BIC decreased, despite the added complexity. The addition of ethnicity and experience produce statistically significant improvements in model fit, based on the likelihood-ratio tests. The AIC and BIC support the same conclusions as the likelihood-ratio tests. 
-
-The pattern of results suggests that ethnicity and experience contribute to explaining whether resumes receive callbacks, whereas gender and number of jobs provide little additional information. Adding ethnicity substantially improves the model compared to the null model, indicating that ethnicity is associated with callback outcomes. Adding gender does not significantly improve the model beyond ethnicity alone, and adding number of jobs likewise does not significantly improve the model. Finally, adding experience improves the model beyond the previous model, suggesting that experience provides additional information about callback outcomes beyond ethnicity, gender, and number of jobs. Overall, the results suggest that ethnicity and experience make the largest incremental contributions to explaining callback outcomes, while gender and number of jobs do not appear to improve model fit.
+## Provisional Model Selection
 
 ```{r, select model}
+#| echo: FALSE
 
 selected_row <- comparison_table |>
   filter(Nested.p.value < .05) |>
@@ -438,19 +463,29 @@ selected_model <- switch(
 
 ```
 
+Based on my initial findings, I selected model 4 (Ethnicity + Gender + Jobs + Experience) as the provisional. Model 4 provided the best fit to the data considering both model fit and complexity. AIC decreased when ethnicity and and experience are added as predictors, but not when gender and jobs were added. The greatest decrease in AIC was shown the comparison between model 3 and model 4, but notably, it was only slightly more than the decrease shown in the comparison between model 0 and model 1. BIC fluctuated as certain predictors were added. When comparing model 0 and 1, as well as model 3 and 4 the BIC decreased, despite the added complexity. The addition of ethnicity and experience produced statistically significant improvements in model fit, based on the likelihood-ratio tests. The AIC and BIC supported the same conclusions as the likelihood-ratio tests.
 
-The provisionally selected model is **`r selected_name`**.
+This pattern of results suggested that ethnicity and experience contribute to explaining whether resumes receive callbacks, whereas gender and number of jobs provide little additional information. Adding ethnicity substantially improved the model compared to the null model, indicating that ethnicity is associated with callback outcomes. Adding gender did not significantly improve the model beyond ethnicity alone, and adding number of jobs likewise did not significantly improve the model. Finally, adding experience improved the model beyond the previous models, suggesting that experience provides additional information about callback outcomes beyond ethnicity, gender, and number of jobs. Overall, the results suggested that ethnicity and experience make the largest incremental contributions to explaining callback outcomes, while gender and number of jobs do not appear to improve model fit.
 
-Its performance is:
+Thus, the provisionally selected model was **`r selected_name`**.
+
+Its performance was:
 
 - AIC = **`r round(AIC(selected_model), 3)`**
 - BIC = **`r round(BIC(selected_model), 3)`**
 
-# Model Assumption Tests
+## Model Diagnostics
 
-## Linearity on the logit scale
+Next, I conducted a series of diagnostic tests on model 4 to determine if any key assumptions had been violated. The DHARMa residual diagnostics did not indicate significant deviations from the expected residual distribution (*p* = .226). There was also no evidence of overdispersion (*p* = .984) or an unusually high number of outliers (*p* = .304). Multicollinearity was assessed using variance inflation factors (VIFs), which ranged from 1.00 to 1.12, suggesting that correlations among the predictors were not a concern. Finally, there were no indications of complete or quasi-complete separation. Overall, these diagnostic findings did not identify any major problems with the final model. All of the assumptions tested appeared reasonably satisfied. There do not appear to be any major concerns. Overall, the outcomes from the diagnostic tests increased my confidence in model 4 as an appropriate choice.
+
+More detailed descriptions of the diagnostic findings are included below. 
+
+
+### Residual Distributions
 
 ```{r}
+#| echo: FALSE
+
 #| label: dharma-sim
 #| echo: true
 
@@ -463,6 +498,8 @@ res_mod4 <- simulateResiduals(mod4, n = 500, plot = FALSE)
 ```
 
 ```{r}
+#| echo: FALSE
+
 #| label: dharma-plot
 #| fig-height: 5.6
 #| echo: false
@@ -470,17 +507,12 @@ res_mod4 <- simulateResiduals(mod4, n = 500, plot = FALSE)
 plot(res_mod4)
 
 ```
-p = .226 > .05, there is no statistically significant evidence that the residuals deviate from the expected distribution.
 
-P-value of .984 provides no evidence of over dispersion.
-
-Outlier test: p = 0.30422 Deviation n.s. Non significant.no concerns here. there is no evidence from this test of an unusual number of extreme residuals/outliers.
-
-Residuals - Approximately flat. No obvious systematic residual pattern
-
-## Collinearity
+### Collinearity
 
 ```{r}
+#| echo: FALSE
+
 #| label: vif
 #| echo: false
 
@@ -489,6 +521,8 @@ check_collinearity(mod4)
 ```
 
 ```{r}
+#| echo: FALSE
+
 #| label: vif-plot
 #| fig-height: 4.6
 #| echo: false
@@ -496,71 +530,58 @@ check_collinearity(mod4)
 plot(check_collinearity(mod4))
 
 ```
+There was no evidence that the predictors were too strongly related. Based on this finding, I was confident that the estimated associations for ethnicity, gender, jobs, and experience are not driven by substantial overlap among the predictors.
 
-Are predictors so strongly related that their unique contributions may be difficult to estimate precisely? 
+There was no evidence that any of the predictors perfectly predict the outcome variable (number of call backs). The coefficient estimates and standard errors were not unusually large. The model also produced no convergence warnings. Additionally, none of the fitted probabilities were extremely close to 0 or 1, with no observations having predicted probabilities below .001 or above .999. These results provide no indication of problems with separation or unstable model estimation.
 
-NO. There is no evidence that the predictors are too strongly related. Based on this finding, I am confident that the estimated associations for ethnicity, gender, jobs, and experience are not driven by substantial overlap among the predictors.
-
-- **Complete separation:** 
-The model showed no evidence of estimation problems. There is no evidence that any of the predictors perfectly predict the outcome variable (number of call backs). The coefficient estimates and standard errors were not unusually large. The model also produced no convergence warnings. Additionally, none of the fitted probabilities were extremely close to 0 or 1, with no observations having predicted probabilities below .001 or above .999. These results provide no indication of problems with separation or unstable model estimation.
-
-## Influential observations
+### Outlier Assessment
 
 ```{r}
+#| echo: FALSE
+
 #| label: outliers
 
 testOutliers(res_mod4)
 
 ```
 
-- **Influential observations:** Are there observations that may disproportionately influence the fitted model?
+The DHARMa outlier test did not indicate an unusually high frequency of outliers (24 observed; p = .304), suggesting no evidence of problematic outliers in the model. These findings are consistent with the initial DHARMa residuals plot.
 
-The DHARMa outlier test did not indicate an unusually high frequency of outliers (24 observed; p = .304), suggesting no evidence of problematic outliers in the model. These findings are consistent with the initial DHARMa residuals plot. 
-
-## Events per predictor
+### Events per predictor
 
 ```{r}
 #| label: epv
-#| echo: false
+#| echo: FALSE
 
 n_event <- sum(c_data$call == "yes")
 n_nonevent <- sum(c_data$call == "no")
 n_coef <- length(fixef(mod4)$cond)
 
 epv <- n_event / n_coef
-epv
+#epv
 
 ```
 
-Here we have `r n_event` instances of a call back and `r n_nonevent` instances of no call back, with `r n_coef` coefficients in `mod4`.
+There were `r n_event` instances of a call back and `r n_nonevent` instances of no call back, with `r n_coef` coefficients in `mod4`.
 
-# Findings: Model Assumption Tests
 
-LAYLA SUMMARIZE THE FINDINGS PRETTY LIKE, HERE. Avoid treating binary logistic regression assumptions as a mechanical checklist. Explain what the diagnostic results imply for the interpretation of your findings.
+# Discussion
 
-All of the assumptions tested here appear reasonably satisfied. There do not appear to be any potential problems. Overall, the outcomes from these test increase my confidence in model 4 as an appropriate choice. 
+## Finalized Model Selection
 
-# Final Model Selection
-## Summary of findings 
+After considering the nested-model likelihood-ratio tests, AIC, BIC, model complexity, diagnostic findings, and substantive interpretability, I decided to retain Model 4 as the final model. Although BIC favored Model 1, AIC favored Model 4, and the likelihood-ratio tests indicated that adding years of experience significantly improved model fit beyond the preceding model. Importantly, the addition of experience provided meaningful information about callback outcomes while accounting for ethnicity, gender, and number of jobs listed. Although gender and number of jobs did not independently produce significant improvements in model fit, retaining them allowed all four predictors to be examined simultaneously. Furthermore, the diagnostic findings did not identify any major concerns with Model 4. 
 
-Identify the model you believe provides the most defensible representation of the relationship between the workplace attitude variables and overall ratings.
-
-Your decision should consider:
-- Nested-model χ²-tests.
-- AIC
-- BIC
-- Model complexity.
-- Diagnostic findings.
-- Substantive interpretability.
+Below is a summary of the performance of Model 4. 
 
 
 ```{r, select final model}
+#| echo: FALSE
 
 selected_row <- comparison_table |>
   filter(Nested.p.value < .05) |>
   slice_tail(n = 1)
 
-#creating an object with our selected model's name for dynamic reporting
+#creating an object with the selected model's name for dynamic reporting
 selected_name <- selected_row$Model
 
 #case matching for dynamic reporting
@@ -575,60 +596,7 @@ selected_model <- switch(
 ```
 
 ```{r}
-#| label: extract-coefficients
-
-coefficient_results <- broom.mixed::tidy(
-  selected_model,
-  effects = "fixed",
-  component = "cond",
-  conf.int = TRUE,
-  conf.level = 0.95
-)
-```
-
-```{r, coefficent table}
-
-coefficient_results |>
-  select(
-    term,
-    estimate,
-    std.error,
-    conf.low,
-    conf.high,
-    p.value
-  ) |>
-  gt() |>
-  cols_label(
-    term = "Predictor",
-    estimate = "Estimate",
-    std.error = "SE",
-    conf.low = "95% CI lower",
-    conf.high = "95% CI upper",
-    p.value = "p"
-  ) |>
-  fmt_number(
-    columns = c(
-      estimate,
-      std.error,
-      conf.low,
-      conf.high
-    ),
-    decimals = 3
-  ) |>
-  fmt(
-    columns = p.value,
-    fns = function(x) {
-      ifelse(
-        x < .001,
-        "< .001",
-        sprintf("%.3f", x)
-      )
-    }
-  )
-
-```
-
-``` {r}
+#| echo: FALSE
 
 selected_row |>
   select(
@@ -677,12 +645,74 @@ selected_row |>
 
 ```
 
-```{r, fixed f}
-fixef(mod4)
+## Coefficient Interpretation 
+
+```{r}
+#| label: extract-coefficients
+#| echo: FALSE
+
+coefficient_results <- broom.mixed::tidy(
+  selected_model,
+  effects = "fixed",
+  component = "cond",
+  conf.int = TRUE,
+  conf.level = 0.95
+)
+```
+
+```{r, coefficent table}
+#| echo: FALSE
+
+coefficient_results |>
+  select(
+    term,
+    estimate,
+    std.error,
+    conf.low,
+    conf.high,
+    p.value
+  ) |>
+  gt() |>
+  cols_label(
+    term = "Predictor",
+    estimate = "Estimate",
+    std.error = "SE",
+    conf.low = "95% CI lower",
+    conf.high = "95% CI upper",
+    p.value = "p"
+  ) |>
+  fmt_number(
+    columns = c(
+      estimate,
+      std.error,
+      conf.low,
+      conf.high
+    ),
+    decimals = 3
+  ) |>
+  fmt(
+    columns = p.value,
+    fns = function(x) {
+      ifelse(
+        x < .001,
+        "< .001",
+        sprintf("%.3f", x)
+      )
+    }
+  )
 
 ```
 
-For model 4, the coefficients represent changes in the log-odds of receiving a call back, holding the other predictors constant.
+### Log Odds
+
+```{r, fixed f}
+#| echo: FALSE
+
+#fixef(mod4)
+
+```
+
+The coefficients in the above table represent changes in the log-odds of receiving a call back, holding the other predictors constant.
 
 The coefficient for `ethnicityafam` represents the **log-odds difference** between African American and Caucasian-sounding names, holding gender, number of jobs, and years of experience constant. Recall that Caucasian-sounding names are the reference group. Therefore, the log-odds of receiving a callback decrease by `r round(abs(fixef(mod4)$cond[["ethnicityafam"]]), 2)` when names sound African American compared to when they sound Caucasian, holding the other predictors constant.
 
@@ -692,45 +722,61 @@ For a one-point increase in number of jobs, holding ethnicity, gender, and years
 
 For a one-point increase in years of experience, holding ethnicity, gender, and number of jobs constant, the **log-odds** of receiving a callback increase by `r round(fixef(mod4)$cond[["experience"]], 2)`.
 
+### Odds
+
+The final step to interpreting these results is transforming the coefficients into odds. Below, I describe the findings in terms of odds. 
 
 ```{r, orexp}
+#| echo: FALSE
+
 exp(fixef(mod4)$cond)
 ```
 
 ```{r, or ci}
+#| echo: FALSE
+
 or_ci <- exp(confint(mod4, parm = "beta_"))
 or_ci
 ```
 
-### Interpreting Ethnicity 
+### Ethnicity
 
 Holding gender, number of jobs, and years of experience constant, African American sounding names have `r round(exp(fixef(mod4)$cond[["ethnicityafam"]]), 2)` times the odds of receiving a call back compared to Caucasian sounding name, 95% CI \[`r round(or_ci["ethnicityafam", 1], 2)`, `r round(or_ci["ethnicityafam", 2], 2)`\].
 
 This corresponds to approximately `r round((1 - exp(fixef(mod4)$cond[["ethnicityafam"]])) * 100, 1)`% lower odds of receiving a callback for African American-sounding names compared to Caucasian-sounding names, holding the other predictors constant.
 
-### Interpreting Gender 
+### Gender
 
 Holding ethnicity, number of jobs, and years of experience constant, female names have `r round(exp(fixef(mod4)$cond[["genderfemale"]]), 2)` times the odds of receiving a call back compared to male name, 95% CI \[`r round(or_ci["genderfemale", 1], 2)`, `r round(or_ci["genderfemale", 2], 2)`\].
 
-This corresponds to approximately `r round((exp(fixef(mod4)$cond[["genderfemale"]]) - 1) * 100, 1)`% higher odds of receiving a callback for female names compared to male names, holding the other predictors constant. However this finding was not signifcant. 
+This corresponds to approximately `r round((exp(fixef(mod4)$cond[["genderfemale"]]) - 1) * 100, 1)`% higher odds of receiving a callback for female names compared to male names, holding the other predictors constant. However this finding was not signifcant.
 
-### Interpreting Number of Jobs
+### Number of Jobs
 
 Holding ethnicity, gender, and years of experience constant, a one-point increase in number of jobs is associated with `r round(exp(fixef(mod4)$cond[["jobs"]]), 2)` times the odds of receiving a call back, 95% CI \[`r round(or_ci["jobs", 1], 2)`, `r round(or_ci["jobs", 2], 2)`\].
 
-This corresponds to approximately `r round((1 - exp(fixef(mod4)$cond[["jobs"]])) * 100, 1)`% lower odds of receiving a callback for each additional job listed on a resume, holding the other predictors constant. However this finding was not signifcant. 
+This corresponds to approximately `r round((1 - exp(fixef(mod4)$cond[["jobs"]])) * 100, 1)`% lower odds of receiving a callback for each additional job listed on a resume, holding the other predictors constant. However this finding was not signifcant.
 
-### Interpreting Years of Experience
+### Years of Experience
 
 Holding ethnicity, gender, and number of jobs constant, a one-point increase in years of experience is associated with `r round(exp(fixef(mod4)$cond[["experience"]]), 2)` times the odds of receiving a call back, 95% CI \[`r round(or_ci["experience", 1], 2)`, `r round(or_ci["experience", 2], 2)`\].
 
 This corresponds to approximately `r round((exp(fixef(mod4)$cond[["experience"]]) - 1) * 100, 1)`% higher odds of receiving a callback for each additional year of work experience, holding the other predictors constant.
 
+## Conclusion
 
-# Visualizing results as predicted probabilities
+Overall, my findings provided partial support for my hypotheses. As expected, resumes with Caucasian-sounding names were more likely to receive callbacks than those with African American-sounding names, even after accounting for the other predictors. However, my hypothesis that male names would be more likely to receive callbacks than female names was not supported, as gender was not significantly associated with callback outcomes. Similarly, the number of jobs listed on a resume was not significantly associated with callback likelihood, which was consistent with my expectation that having more jobs listed would not necessarily improve an applicant's chances. Finally, my hypothesis that greater work experience would be associated with a higher likelihood of receiving a callback was supported. Overall, these findings suggest that perceived ethnicity and years of work experience were associated with callback outcomes, whereas gender and number of jobs listed did not appear to contribute significantly.
+
+These findings highlight the importance of considering how assumptions about applicants may influence hiring decisions. In particular, the association between perceived ethnicity and callback likelihood suggests that applicants may not have the same opportunities to move forward in the hiring process, even when differences in other resume characteristics are taken into account. 
+
+## Visualization of the findings
+
+Last but not least, I created some visualizations to summarize the findings. 
 
 ```{r}
-#| fig-height: 2.8
+#| echo: FALSE
+
+#| fig-height: 3.5
 #| label: predicted-experience
 
 pred_exp <- ggpredict(mod4, terms = "experience [all]")
@@ -738,70 +784,119 @@ pred_exp <- ggpredict(mod4, terms = "experience [all]")
 ggplot(pred_exp, aes(x = x, y = predicted)) +
   geom_ribbon(
     aes(ymin = conf.low, ymax = conf.high),
-    alpha = 0.18
+    fill = "#9ECAE1",
+    alpha = 0.35
   ) +
-  geom_line(linewidth = 1.2) +
+  geom_line(
+    color = "#08519C",
+    linewidth = 1.3
+  ) +
   scale_y_continuous(
     limits = c(0, NA),
-    labels = scales::percent_format(accuracy = 1)
+    labels = scales::percent_format(accuracy = 1),
+    expand = expansion(mult = c(0, 0.05))
   ) +
   labs(
-    title = "Predicted Callback Probability by Work Experience",
+    title = "Work Experience and Predicted Callback Probability",
     x = "Years of Work Experience",
-    y = "Predicted Probability of Receiving a Callback"
+    y = "Predicted Probability of Callback"
   ) +
-  theme_classic()
+  theme_minimal(base_size = 11) +
+  theme(
+    plot.title = element_text(
+      face = "bold",
+      size = 15,
+      color = "#252525",
+      margin = margin(b = 12)
+    ),
+    axis.title = element_text(
+      face = "bold",
+      color = "#333333"
+    ),
+    axis.text = element_text(color = "#444444"),
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    panel.grid.major.y = element_line(
+      color = "#E5E5E5",
+      linewidth = 0.4
+    ),
+    plot.margin = margin(10, 12, 10, 10)
+  )
+
 
 ```
-Figure ???. Predicted probability of receiving a callback as a function of years of work experience, estimated from Model 4. Predictions account for ethnicity, gender, and number of jobs. Shaded regions represent 95% confidence intervals.
+
+Figure 1. Predicted probability of receiving a callback as a function of years of work experience, estimated from Model 4. Predictions account for ethnicity, gender, and number of jobs. Shaded regions represent 95% confidence intervals.
+
 
 ```{r}
-#| fig-height: 2.8
+#| echo: FALSE
+#| fig-height: 3.5
 #| label: predicted-ethnicity
 
 pred_eth <- ggpredict(mod4, terms = "ethnicity")
 
 ggplot(pred_eth, aes(x = x, y = predicted)) +
-  geom_point(size = 3) +
+  geom_point(
+    color = "#08519C",
+    size = 3.5
+  ) +
   geom_errorbar(
     aes(ymin = conf.low, ymax = conf.high),
+    color = "#08519C",
     width = 0.15,
     linewidth = 0.8
   ) +
+  scale_x_discrete(
+    labels = c(
+      "cauc" = "Caucasian",
+      "afam" = "African American"
+    )
+  ) +
   scale_y_continuous(
     limits = c(0, NA),
-    labels = scales::percent_format(accuracy = 1)
+    labels = scales::percent_format(accuracy = 1),
+    expand = expansion(mult = c(0, 0.05))
   ) +
   labs(
     title = "Predicted Callback Probability by Ethnicity",
     x = "Ethnicity",
-    y = "Predicted Probability of Receiving a Callback"
+    y = "Predicted Probability of Callback"
   ) +
-  theme_classic()
+  theme_minimal(base_size = 11) +
+  theme(
+    plot.title = element_text(
+      face = "bold",
+      size = 15,
+      color = "#252525",
+      margin = margin(b = 12)
+    ),
+    axis.title = element_text(
+      face = "bold",
+      color = "#333333"
+    ),
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    panel.grid.major.y = element_line(
+      color = "#E5E5E5",
+      linewidth = 0.4
+    ),
+    plot.margin = margin(10, 12, 10, 10)
+  )
+
 
 ```
-Figure ????. Predicted probability of receiving a callback by ethnicity, estimated from Model 4. Predictions account for gender, number of jobs, and years of experience. Error bars represent 95% confidence intervals.
 
+Figure 2. Predicted probability of receiving a callback by ethnicity, estimated from Model 4. Predictions account for gender, number of jobs, and years of experience. Error bars represent 95% confidence intervals.
 
+# References
 
+Bayer, P., Charles, K. K., & Derenoncourt, E. (2025). Racial inequality in the labor market. In Handbook of labor economics (Vol. 6, pp. 159–228). https://doi.org/10.1016/bs.heslab.2025.08.001
 
+Bertrand, M., & Mullainathan, S. (2004). Are Emily and Greg More Employable than Lakisha and Jamal? A Field Experiment on Labor Market Discrimination. The American Economic Review, 94(4), 991–1013. https://doi.org/10.1257/0002828042002561
 
-ethnicity is the factor indicating ethnicity (i.e., Caucasian-sounding vs. African-American sounding first name). cauc v afam
+Chavez, K., Weisshaar, K., & Cabello-Hutt, T. (2022). Gender and Racial Discrimination in Hiring Before and During the COVID-19 Pandemic: Evidence from a Field Experiment of Accountants, 2018–2020. Work and Occupations, 49(3), Article 07308884221094539. https://doi.org/10.1177/07308884221094539
 
-Bertrand, M. and Mullainathan, S. (2004). Are Emily and Greg More Employable Than Lakisha and Jamal? A Field Experiment on Labor Market Discrimination. American Economic Review, 94, 991–1013.
+Kleiber, C., & Zeileis, A. (2008). Applied Econometrics with R. Springer-Verlag. https://doi.org/10.1007/978-0-387-77318-6
 
-Are Emily and Greg More Employable Than Lakisha and Jamal? Cross-section data about resume, call-back and employer information for 4,870 fictitious resumes.
-
-Cross-section data about resume, call-back and employer information for 4,870 fictitious resumes sent in response to employment advertisements in Chicago and Boston in 2001, in a randomized controlled experiment conducted by Bertrand and Mullainathan (2004). The resumes contained information concerning the ethnicity of the applicant. Because ethnicity is not typically included on a resume, resumes were differentiated on the basis of so-called “Caucasian sounding names” (such as Emily Walsh or Gregory Baker) and “African American sounding names” (such as Lakisha Washington or Jamal Jones). A large collection of fictitious resumes were created and the pre-supposed ethnicity (based on the sound of the name) was randomly assigned to each resume. These resumes were sent to prospective employers to see which resumes generated a phone call from the prospective employer.
-
-explain that its from the AER package and what that means - see help/packages tab in r add headings
-
-decide which figures to cut, and make the remaining figures pretty, SAVE THEM INTO OBJECTS AND PNGS make sure they are printed in the rendered pages
-
-check that my headings are properly done
-
-check on commenting
-
-check on my echos
-
-explain the write up why you think a null effect would follow from the hypothesis about jobs
+Pager, D., & Karafin, D. (2009). Bayesian Bigot? Statistical Discrimination, Stereotypes, and Employer Decision Making. The Annals of the American Academy of Political and Social Science, 621(1), 70–93. https://doi.org/10.1177/0002716208324628
